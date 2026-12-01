@@ -16,6 +16,7 @@
 	import { stopSync, syncNow, syncState, withSyncLock } from '#lib/sync/loop.svelte.js';
 	import { clearLocalData, unsyncedCount, unsyncedWarning } from '#lib/sync/device.js';
 	import Button from '#lib/ui/Button.svelte';
+	import PageHeader from '#lib/ui/PageHeader.svelte';
 	import Wordmark from '#lib/ui/Wordmark.svelte';
 	import Thumbnail from '#lib/print/Thumbnail.svelte';
 	import { formatDimensions, fromFeet } from '#lib/geometry/units.js';
@@ -204,23 +205,43 @@
 </svelte:head>
 
 <div class="min-h-full bg-surface">
-	<header class="bg-theme border-b-[3px] border-black">
-		<div class="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4">
-			<h1 class="m-0 mr-auto"><Wordmark /></h1>
-			<Button href={resolve('plans/new')}>New plan</Button>
-			<Button onclick={() => (creatingMatch = true)}>New match</Button>
-			<Button onclick={() => (canvasDialog = { mode: 'create' })}>New canvas</Button>
-			{#if isAdmin}
-				<Button href={resolve('/admin')}>Admin</Button>
-			{/if}
-			<Button onclick={() => (pickingTheme = true)}>Theme</Button>
-			<SyncStatus />
+	<PageHeader>
+		{#snippet brand()}
+			<h1 class="m-0"><Wordmark /></h1>
 			{#if data.account.email}
-				<span class="text-sm text-muted">{data.account.email}</span>
+				<!-- Held to the wordmark's width (full address on hover), so a long one can't fold the bar. -->
+				<p class="m-0 w-0 min-w-full truncate text-sm text-muted" title={data.account.email}>
+					{data.account.email}
+				</p>
 			{/if}
-			<Button onclick={signOut} disabled={signingOut}>Sign out</Button>
-		</div>
-	</header>
+		{/snippet}
+		{#snippet items(place)}
+			{@const menu = place === 'menu'}
+			{@const wide = menu ? 'w-full' : ''}
+			<!-- In the menu drawer each group stacks under a heading; in the bar the groups dissolve. -->
+			{@const group = menu ? 'grid gap-2 p-3' : 'contents'}
+			{@const heading = 'm-0 text-xs font-bold tracking-wider text-muted uppercase'}
+			<div class={[group, menu && 'border-b-2 border-border']}>
+				{#if menu}<h3 class={heading}>Create</h3>{/if}
+				<Button class={wide} href={resolve('plans/new')}>New plan</Button>
+				<Button class={wide} onclick={() => (creatingMatch = true)}>New match</Button>
+				<Button class={wide} onclick={() => (canvasDialog = { mode: 'create' })}>New canvas</Button>
+			</div>
+			<div class={group}>
+				{#if menu}<h3 class={heading}>App</h3>{/if}
+				{#if isAdmin}
+					<Button class={wide} href={resolve('/admin')}>Admin</Button>
+				{/if}
+				<Button class={wide} onclick={() => (pickingTheme = true)}>Theme</Button>
+				<div class={menu ? 'flex items-center gap-2' : 'contents'}>
+					<SyncStatus />
+					<Button class={menu ? 'flex-1' : ''} onclick={signOut} disabled={signingOut}>
+						Sign out
+					</Button>
+				</div>
+			</div>
+		{/snippet}
+	</PageHeader>
 	<ThemePicker bind:open={pickingTheme} />
 
 	{#if syncState.notice}

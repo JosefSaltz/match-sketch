@@ -101,13 +101,11 @@ There is a short gap between the migration and the new app starting. A migration
 
 Setup, in the repository's settings on GitHub (Environments → `production`):
 
-| Name                     | Kind     | Value                                                                                                                |
-| ------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| `SUPABASE_PROJECT_REF`   | variable | `zmuadxeutafbnnfopqqx`                                                                                               |
-| `SUPABASE_ACCESS_TOKEN`  | secret   | A Supabase personal access token (dashboard → Account → Access Tokens) that can write the project's database.        |
-| `SUPABASE_DB_PASSWORD`   | secret   | The project's database password.                                                                                     |
-| `COOLIFY_DEPLOY_WEBHOOK` | secret   | The app's deploy webhook URL (Coolify → the app → Webhooks), e.g. `https://<coolify>/api/v1/deploy?uuid=<app uuid>`. |
-| `COOLIFY_TOKEN`          | secret   | A Coolify API token with the deploy permission.                                                                      |
+| Name                     | Kind   | Value                                                                                                                                                                                                         |
+| ------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SUPABASE_DB_URL`        | secret | The session pooler connection string with the password filled in (dashboard → Connect → Session pooler, port 5432). The direct host is IPv6-only, and GitHub's runners have no IPv6.                          |
+| `COOLIFY_DEPLOY_WEBHOOK` | secret | The app's deploy webhook URL (Coolify → the app → Webhooks), e.g. `https://<coolify>/api/v1/deploy?uuid=<app uuid>`.                                                                                          |
+| `COOLIFY_TOKEN`          | secret | A Coolify API token with the deploy permission. The webhook is part of Coolify's API, so API access must be on (Settings → Advanced → API Access), and any allowed-IP list must let GitHub's runners through. |
 
 Add required reviewers to the `production` environment if a merge shouldn't deploy until someone approves it.
 

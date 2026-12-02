@@ -33,8 +33,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm test:unit --run
 
-  # Migrations go first, so the new app never starts against an old schema. Coolify's own
-  # auto-deploy must stay off, or it would race this job (docs/operations.md).
+  # Migrations go first, so the new app never starts against an old schema. Coolify deploys the
+  # `production` branch, which only this job moves forward (docs/operations.md).
   deploy:
     name: Apply migrations and deploy
     needs: checks
@@ -43,7 +43,11 @@ jobs:
     timeout-minutes: 15
     environment: production
     steps:
+      # The deploy key is the one push the `production` ruleset lets through.
       - uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.PRODUCTION_DEPLOY_KEY }}
+          fetch-depth: 0
       - uses: supabase/setup-cli@v3
         with:
           version: 3.2.0
@@ -53,11 +57,7 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: supabase db push --remote="$SUPABASE_DB_URL" --yes
-      - name: Deploy on Coolify
-        env:
-          COOLIFY_DEPLOY_WEBHOOK: ${{ secrets.COOLIFY_DEPLOY_WEBHOOK }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        run: >-
-          curl --fail-with-body --silent --show-error
-          --header "Authorization: Bearer $COOLIFY_TOKEN"
-          "$COOLIFY_DEPLOY_WEBHOOK"
+      # Coolify's GitHub App sees the push and deploys. A plain push only fast-forwards, so a
+      # stale run fails here rather than rolling production back.
+      - name: Deploy
+        run: git push origin "HEAD:refs/heads/production"

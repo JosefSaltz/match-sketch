@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { createCanvas, createPlanFromCanvas } from './helpers';
-import { eventually, otherDevice, pushed, synced } from './support/devices';
+import { eventually, otherDevice, pushed, synced, syncStatus } from './support/devices';
 
 const briefField = (page: Page) =>
 	page.getByRole('tabpanel', { name: 'Brief' }).getByLabel('Stage name');
@@ -33,7 +33,7 @@ test('a plan edited on two devices at once keeps both versions (Review Focus #1)
 
 	// A edits offline; B edits online and syncs first.
 	await context.setOffline(true);
-	await expect(page.getByTestId('sync-status')).toHaveAttribute('data-state', 'Offline');
+	await expect(syncStatus(page)).toHaveAttribute('data-state', 'Offline');
 	await setStageName(page, 'Bay drill A');
 	await b.page.goto(`/plans/${planId}`);
 	await setStageName(b.page, 'Bay drill B');
@@ -41,7 +41,7 @@ test('a plan edited on two devices at once keeps both versions (Review Focus #1)
 
 	// A comes back: the server's version wins the plan, A's is kept as a copy.
 	await context.setOffline(false);
-	await expect(page.getByTestId('sync-status')).toHaveAttribute('data-state', 'Conflict', {
+	await expect(syncStatus(page)).toHaveAttribute('data-state', 'Conflict', {
 		timeout: 15_000
 	});
 	await page.getByRole('tab', { name: 'Brief' }).click();
@@ -53,7 +53,7 @@ test('a plan edited on two devices at once keeps both versions (Review Focus #1)
 	const copyName = /^Bay drill A \(conflicted copy, [A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2} [AP]M\)$/;
 	await expect(plansOnA.getByRole('heading', { name: copyName })).toBeVisible();
 
-	await page.getByTestId('sync-status').click();
+	await syncStatus(page).click();
 	const dialog = page.getByRole('dialog', { name: 'Conflicted copies' });
 	await expect(dialog.getByRole('link', { name: copyName })).toBeVisible();
 	await dialog.getByRole('button', { name: 'Dismiss' }).click();

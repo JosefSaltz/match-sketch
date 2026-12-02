@@ -20,7 +20,7 @@ pnpm test:e2e        # Playwright, against a production build on http://localhos
 - Tests refuse to run unless `SUPABASE_URL` and `DATABASE_URL` point at this machine. The test accounts have known passwords and must never reach the hosted project.
 - Invite emails land in Mailpit at http://127.0.0.1:54324. Studio is at http://127.0.0.1:54323.
 - `pnpm users:promote <email>` makes a local user an admin.
-- `pnpm dev:no-auth` sets `DEV_SKIP_AUTH=true`: app pages open without signing in, a banner says so, and sync stays off, so plans live only in that browser. If the stack isn't running, it starts with stand-in settings, and sign-in, sync, sharing and drafting don't work. Only `vite dev` honors the flag; a build ignores it.
+- `pnpm dev:no-auth` sets `DEV_SKIP_AUTH=true`: app pages open without signing in, a banner says so, and sync stays off, so sketches live only in that browser. If the stack isn't running, it starts with stand-in settings, and sign-in, sync, sharing and drafting don't work. Only `vite dev` honors the flag; a build ignores it.
 
 ### Schema changes
 
@@ -38,12 +38,12 @@ Don't use the Supabase MCP `apply_migration` tool for schema changes. It records
 - **The device is the source of truth for the UI.** Pages read and write IndexedDB only. The sync loop (`src/lib/sync/`) pushes changed records to `POST /api/sync/push` and pulls changes from `GET /api/sync/pull?cursor=`.
 - **When it syncs:** 2 s after edits settle, every 30 s, on reconnect, and when the tab becomes visible. Only one tab syncs at a time (Web Locks).
 - **Conflicts:** if another device changed a record first, the server keeps its version and this device saves its own as "<name> (conflicted copy, <date>)". Nothing is merged.
-- **Change sequence:** every write to `canvases`, `matches` and `plans` takes the next value from `sync_change_seq`. Pulls follow that cursor. A per-owner advisory lock keeps an owner's writes in order.
+- **Change sequence:** every write to `canvases`, `matches` and `sketches` takes the next value from `sync_change_seq`. Pulls follow that cursor. A per-owner advisory lock keeps an owner's writes in order.
 - **Offline:** the service worker (`src/service-worker/index.ts`) precaches the built app and `static/`, plus an app shell.
   - Each deploy gets a new cache (keyed on the build version), so a deploy is picked up on the next full page load.
   - `/api/*`, `/admin`, `/health` and `__data.json` are never cached.
-- **Sign-out** clears the device's plans, canvases, matches and sync settings, warning first about unsynced changes. Theme and sounds stay.
-- **A plan saved by a newer app** isn't applied on an older one. The older app shows a banner asking for a reload.
+- **Sign-out** clears the device's sketches, canvases, matches and sync settings, warning first about unsynced changes. Theme and sounds stay.
+- **A sketch saved by a newer app** isn't applied on an older one. The older app shows a banner asking for a reload.
 
 ## Draft from text
 
@@ -117,7 +117,8 @@ These steps change the hosted project, so the operator runs them (or approves ea
 1. **Migrations:**
    - CI applies them on every merge to `main` (see [CI and deploys](#ci-and-deploys)). By hand, for the first setup or to recover from a failed run: run `supabase link --project-ref zmuadxeutafbnnfopqqx`, then `supabase db push --remote`. CLI v3 asks before it changes a hosted project; pass `--yes` only when you mean it.
    - Check the result with the Supabase MCP: `list_tables` shows `public.profiles` and `public.share_tokens` with RLS on, and `get_advisors` (security) shows nothing new.
-   - **Plan 7 (share links, schema version 2):** `share_links`, `share_tokens` and `share_tokens_grants` add the share columns and the server-only token table. Plans saved before keep `schema_version` 1 in the database and are upgraded as they are read; an app tab still open from before the deploy can still push, and asks the user to reload once it meets a version 2 plan.
+   - **Plan 7 (share links, schema version 2):** `share_links`, `share_tokens` and `share_tokens_grants` add the share columns and the server-only token table. Sketches saved before keep `schema_version` 1 in the database and are upgraded as they are read; an app tab still open from before the deploy can still push, and asks the user to reload once it meets a version 2 sketch.
+   - **Sketches rename (`20261202093618_sketches`):** renames `plans` to `sketches` and `ai_drafts.plan_id` to `sketch_id` in place, so no rows move. CI applies it just before the deploy; in the short gap between them the running server and the database disagree on the table name and sync fails (devices keep their changes and retry). An app tab still open from before the deploy can't sync, draft or open share links until it reloads; its unsynced edits upload after the reload. Then paste the new invite email body (step 2), whose wording changed.
 2. **Auth settings** (dashboard → Authentication):
    - **Sign-ups off:** Sign In / Providers → "Allow new users to sign up" disabled. Email provider stays enabled.
    - **URL Configuration:** Site URL = the app's public URL. Add `https://<domain>/**` to the redirect URLs.

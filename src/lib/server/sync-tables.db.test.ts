@@ -96,7 +96,7 @@ describe('synced tables', () => {
 		await db.insert(plans).values(planRow(user.id));
 		const client = testPublicClient();
 		await client.auth.signInWithPassword({ email: user.email, password: PASSWORD });
-		for (const table of ['plans', 'canvases', 'matches']) {
+		for (const table of ['sketches', 'canvases', 'matches']) {
 			const signedIn = await client.from(table).select('id');
 			expect(signedIn.error?.code).toBe('42501');
 			const anon = await testPublicClient().from(table).select('id');

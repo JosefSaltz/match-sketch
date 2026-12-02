@@ -119,7 +119,7 @@ export const matches = pgTable(
 
 /** No foreign keys between synced records: offline devices push them in any order. */
 export const plans = pgTable(
-	'plans',
+	'sketches',
 	{
 		...syncColumns(),
 		...shareColumns(),
@@ -132,7 +132,7 @@ export const plans = pgTable(
 		schemaVersion: integer('schema_version').notNull(),
 		document: jsonb().$type<PlanDocument>().notNull()
 	},
-	(t) => syncPolicies('plans', t)
+	(t) => syncPolicies('sketches', t)
 );
 
 /**
@@ -170,7 +170,7 @@ export const aiDrafts = pgTable(
 		ownerId: uuid('owner_id')
 			.notNull()
 			.references(() => authUsers.id, { onDelete: 'cascade' }),
-		planId: uuid('plan_id').notNull(),
+		planId: uuid('sketch_id').notNull(),
 		model: text().notNull(),
 		status: draftStatus().notNull(),
 		inputTokens: integer('input_tokens').notNull(),

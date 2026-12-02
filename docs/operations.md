@@ -86,7 +86,7 @@ The app deploys as one Docker image built from `Dockerfile`, through `docker-com
    - The rest are runtime variables.
    - Set `ORIGIN` to the same public URL as the domain, without the `:3000`.
 4. **Health:** the compose health check calls `GET /health` (`ok`). Coolify takes an unhealthy container out of routing.
-5. **Deploy:** CI starts deploys (see [CI and deploys](#ci-and-deploys)). Keep Coolify's own auto-deploy off, so a deploy never starts before its migrations are applied.
+5. **Deploy:** the app's source is the `match-sketch` GitHub App, its branch is `production`, and auto-deploy is on. Only CI moves `production`, after applying migrations (see [CI and deploys](#ci-and-deploys)), so never point the app at `main`: a merge would deploy before its migrations. Coolify's API stays off; nothing calls it.
 
 Run `node scripts/local-env.ts docker compose build` to check the image locally.
 
@@ -95,17 +95,18 @@ Run `node scripts/local-env.ts docker compose build` to check the image locally.
 `.github/workflows/ci.yml` runs on every PR and every push to `main`:
 
 1. **Checks:** type check, lint and unit tests. The database and e2e suites need the local Supabase stack, so run them yourself before merging (`pnpm test:db`, `pnpm test:e2e`).
-2. **Deploy (pushes to `main` only, after the checks pass):** `supabase db push` applies new migrations to the hosted project, then a call to Coolify's deploy webhook builds and starts the new app. Runs on `main` queue up rather than overlap.
+2. **Deploy (pushes to `main` only, after the checks pass):** `supabase db push` applies new migrations to the hosted project, then the job fast-forwards the `production` branch to the merged commit. Coolify's GitHub App sees that push and deploys. Runs on `main` queue up rather than overlap, and a plain push can't move `production` backwards, so a stale run fails instead of rolling back.
 
 There is a short gap between the migration and the new app starting. A migration that the running app can't work with (a rename, a dropped column) breaks it for that long; the migration's rollout note below says so.
 
+**Who can move `production`:** the "production deploys" ruleset blocks updates, deletion and force pushes, except for deploy keys and repository admins. The only deploy key is CI's (`CI: push production (deploys)`); adding another write deploy key would also let it deploy. To roll back by hand, push an older commit to `production` as an admin (a force push), then fix forward on `main`.
+
 Setup, in the repository's settings on GitHub (Environments → `production`):
 
-| Name                     | Kind   | Value                                                                                                                                                                                                         |
-| ------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SUPABASE_DB_URL`        | secret | The session pooler connection string with the password filled in (dashboard → Connect → Session pooler, port 5432). The direct host is IPv6-only, and GitHub's runners have no IPv6.                          |
-| `COOLIFY_DEPLOY_WEBHOOK` | secret | The app's deploy webhook URL (Coolify → the app → Webhooks), e.g. `https://<coolify>/api/v1/deploy?uuid=<app uuid>`.                                                                                          |
-| `COOLIFY_TOKEN`          | secret | A Coolify API token with the deploy permission. The webhook is part of Coolify's API, so API access must be on (Settings → Advanced → API Access), and any allowed-IP list must let GitHub's runners through. |
+| Name                    | Kind   | Value                                                                                                                                                                                |
+| ----------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SUPABASE_DB_URL`       | secret | The session pooler connection string with the password filled in (dashboard → Connect → Session pooler, port 5432). The direct host is IPv6-only, and GitHub's runners have no IPv6. |
+| `PRODUCTION_DEPLOY_KEY` | secret | The private half of the repository's write deploy key `CI: push production (deploys)`.                                                                                               |
 
 Add required reviewers to the `production` environment if a merge shouldn't deploy until someone approves it.
 

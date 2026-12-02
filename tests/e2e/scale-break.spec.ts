@@ -55,7 +55,8 @@ test('dragging across the break edge lands at the true position', async ({ page 
 	const p = await popperAt(page, 20, 150);
 	const drag = async (fy: number) => {
 		const b = (await p.boundingBox())!;
-		const to = await bayPoint(page, 0.5, fy);
+		// Off-centre: the remove bin sits at the bottom centre during a drag.
+		const to = await bayPoint(page, 0.25, fy);
 		await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
 		await page.mouse.down();
 		await page.mouse.move(to.x, to.y, { steps: 8 });
@@ -153,7 +154,8 @@ test.describe('handles and drags inside the strip stay under the pointer', () =>
 			const stage = (await page.locator('svg[data-stage]').boundingBox())!;
 			const pos = await translateOf(p);
 			const grabY = stage.y + pos.y - press.y; // the object's point is this far below the press
-			const to = await bayPoint(page, 0.5, fy);
+			// Off-centre: the remove bin sits at the bottom centre during a drag.
+			const to = await bayPoint(page, 0.25, fy);
 			await page.mouse.move(press.x, press.y);
 			await page.mouse.down();
 			await page.mouse.move(to.x, to.y, { steps: 10 });

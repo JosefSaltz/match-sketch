@@ -1,7 +1,7 @@
 import type { Response } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { bayPoint, createCanvas, createPlanFromCanvas, dragFromPalette } from './helpers';
-import { eventually, otherDevice, pushed, synced } from './support/devices';
+import { eventually, otherDevice, pushed, synced, syncStatus } from './support/devices';
 
 test('a signed-in device opens and edits offline, then syncs (Review Focus #5)', async ({
 	page,
@@ -32,7 +32,7 @@ test('a signed-in device opens and edits offline, then syncs (Review Focus #5)',
 	await page.reload();
 	await expect(page.getByRole('heading', { level: 1, name: 'Match Sketch' })).toBeVisible();
 	expect(documents.at(-1)?.fromServiceWorker()).toBe(true);
-	await expect(page.getByTestId('sync-status')).toHaveAttribute('data-state', 'Offline');
+	await expect(syncStatus(page)).toHaveAttribute('data-state', 'Offline');
 	const plans = page.locator('section[aria-labelledby="plans-heading"]').getByRole('listitem');
 	await expect(plans).toHaveCount(1);
 
@@ -40,7 +40,7 @@ test('a signed-in device opens and edits offline, then syncs (Review Focus #5)',
 	await expect(page).toHaveURL(`/plans/${planId}`);
 	await dragFromPalette(page, 'popper', await bayPoint(page, 0.5, 0.5));
 	await expect(page.getByTestId('object')).toHaveCount(1);
-	await expect(page.getByTestId('sync-status')).toHaveAttribute('data-state', 'Offline');
+	await expect(syncStatus(page)).toHaveAttribute('data-state', 'Offline');
 
 	await context.setOffline(false);
 	await synced(page);

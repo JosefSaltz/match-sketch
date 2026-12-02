@@ -11,9 +11,17 @@ export async function otherDevice(browser: Browser, baseURL: string, account: Ac
 	return { context, page };
 }
 
+/**
+ * The sync indicator the user sees. The home page header also renders an invisible copy of its
+ * actions to measure whether they fit, so the test id alone matches two buttons there.
+ */
+export function syncStatus(page: Page): Locator {
+	return page.getByTestId('sync-status').filter({ visible: true });
+}
+
 /** Waits for the sync indicator to settle on "Synced". */
 export async function synced(page: Page, timeout = 15_000): Promise<void> {
-	await expect(page.getByTestId('sync-status')).toHaveAttribute('data-state', 'Synced', {
+	await expect(syncStatus(page)).toHaveAttribute('data-state', 'Synced', {
 		timeout
 	});
 }
@@ -23,10 +31,7 @@ export async function synced(page: Page, timeout = 15_000): Promise<void> {
  * so this state is reliable to catch), then synced.
  */
 export async function pushed(page: Page): Promise<void> {
-	await expect(page.getByTestId('sync-status')).toHaveAttribute(
-		'data-state',
-		/Changes pending|Syncing…/
-	);
+	await expect(syncStatus(page)).toHaveAttribute('data-state', /Changes pending|Syncing…/);
 	await synced(page);
 }
 

@@ -8,7 +8,7 @@ export type SettingRecord = { key: string; value: string; updatedAt: string };
 
 export class MatchSketchDB extends Dexie {
 	declare canvases: Table<CanvasRecord, string>;
-	declare plans: Table<PlanRecord, string>;
+	declare sketches: Table<PlanRecord, string>;
 	declare settings: Table<SettingRecord, string>;
 	declare matches: Table<MatchRecord, string>;
 
@@ -59,6 +59,26 @@ export class MatchSketchDB extends Dexie {
 						match.share ??= null;
 					});
 			});
+		// Plans are now called sketches. Dexie can't rename a table, so this version copies the
+		// rows as they are (unsynced ones stay dirty) and the next one drops the old table.
+		this.version(5)
+			.stores({
+				canvases: 'id, name, updatedAt, dirty',
+				plans: 'id, updatedAt, matchId, dirty',
+				sketches: 'id, updatedAt, matchId, dirty',
+				settings: 'key',
+				matches: 'id, updatedAt, dirty'
+			})
+			.upgrade(async (tx) => {
+				await tx.table('sketches').bulkAdd(await tx.table('plans').toArray());
+			});
+		this.version(6).stores({
+			canvases: 'id, name, updatedAt, dirty',
+			plans: null,
+			sketches: 'id, updatedAt, matchId, dirty',
+			settings: 'key',
+			matches: 'id, updatedAt, dirty'
+		});
 	}
 }
 

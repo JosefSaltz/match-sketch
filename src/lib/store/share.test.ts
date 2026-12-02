@@ -39,7 +39,7 @@ describe('saving a share', () => {
 	it('marks the plan for sync and says which version it replaced', async () => {
 		const bay = await createCanvas(db, { name: 'Bay', widthFt: 90, depthFt: 60, unit: 'yd' });
 		const plan = await createPlan(db, { canvas: bay, sourceCanvasId: bay.id });
-		await db.plans.update(plan.id, { dirty: 0 });
+		await db.sketches.update(plan.id, { dirty: 0 });
 		const share = nextShare(null, 'on');
 		const result = await savePlanShare(db, plan.id, share);
 		expect(await getPlan(db, plan.id)).toMatchObject({ share, dirty: 1 });

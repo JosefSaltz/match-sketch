@@ -40,9 +40,9 @@ function canvas(name = 'Bay', id: string = crypto.randomUUID()): CanvasWire {
 	};
 }
 
-function plan(): Extract<WireRecord, { table: 'plans' }> {
+function plan(): Extract<WireRecord, { table: 'sketches' }> {
 	return {
-		table: 'plans',
+		table: 'sketches',
 		id: crypto.randomUUID(),
 		updatedAt: new Date().toISOString(),
 		deletedAt: null,
@@ -111,7 +111,7 @@ describe('plan schema version 2', () => {
 		});
 		const { records } = await pullAll(owner);
 		const pulled = records.find((r) => r.id === p.id);
-		if (pulled?.table !== 'plans') throw new Error('expected the plan');
+		if (pulled?.table !== 'sketches') throw new Error('expected the plan');
 		expect(pulled.schemaVersion).toBe(2);
 		expect(readPlanDocument(pulled.document).brief.steps.map((s) => s.text)).toEqual(['Start']);
 	});

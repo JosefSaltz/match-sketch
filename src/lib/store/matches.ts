@@ -53,10 +53,10 @@ export async function updateMatch(
 
 /** Deletes a match; its plans are kept and become unassigned. */
 export async function deleteMatch(db: MatchSketchDB, id: string): Promise<void> {
-	await db.transaction('rw', db.matches, db.plans, async () => {
+	await db.transaction('rw', db.matches, db.sketches, async () => {
 		const stamp = now();
 		await db.matches.update(id, { deletedAt: stamp, updatedAt: stamp, dirty: 1 });
-		await db.plans
+		await db.sketches
 			.where('matchId')
 			.equals(id)
 			.modify({ matchId: null, stageOrder: null, updatedAt: stamp, dirty: 1 });
@@ -65,7 +65,7 @@ export async function deleteMatch(db: MatchSketchDB, id: string): Promise<void> 
 
 /** The match's stages (plans not deleted), in stage order. */
 export async function listMatchPlans(db: MatchSketchDB, matchId: string): Promise<PlanRecord[]> {
-	const plans = await db.plans.where('matchId').equals(matchId).toArray();
+	const plans = await db.sketches.where('matchId').equals(matchId).toArray();
 	return plans
 		.filter((p) => p.deletedAt === null)
 		.sort((a, b) => (a.stageOrder ?? 0) - (b.stageOrder ?? 0));
@@ -84,7 +84,7 @@ export async function assignPlan(
 	matchId: string | null
 ): Promise<void> {
 	const stageOrder = matchId ? await nextStageOrder(db, matchId) : null;
-	await db.plans.update(planId, { matchId, stageOrder, updatedAt: now(), dirty: 1 });
+	await db.sketches.update(planId, { matchId, stageOrder, updatedAt: now(), dirty: 1 });
 }
 
 /** Sets the match's stage order to `orderedPlanIds`. */
@@ -93,12 +93,12 @@ export async function reorderMatchPlans(
 	matchId: string,
 	orderedPlanIds: string[]
 ): Promise<void> {
-	await db.transaction('rw', db.plans, async () => {
+	await db.transaction('rw', db.sketches, async () => {
 		const stamp = now();
 		for (const [i, id] of orderedPlanIds.entries()) {
-			const plan = await db.plans.get(id);
+			const plan = await db.sketches.get(id);
 			if (plan?.matchId !== matchId) continue;
-			await db.plans.update(id, { stageOrder: i, updatedAt: stamp, dirty: 1 });
+			await db.sketches.update(id, { stageOrder: i, updatedAt: stamp, dirty: 1 });
 		}
 	});
 }

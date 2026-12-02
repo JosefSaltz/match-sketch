@@ -41,7 +41,7 @@ describe('adoptDevice', () => {
 		await createPlan(db, { canvas: bay, sourceCanvasId: null });
 		await createCanvas(db, bay);
 		const result = await adoptDevice(db, 'user-1');
-		expect(result).toEqual({ state: 'adopted', added: { plans: 2, canvases: 1, matches: 0 } });
+		expect(result).toEqual({ state: 'adopted', added: { sketches: 2, canvases: 1, matches: 0 } });
 		expect(await getSetting(db, SYNC_OWNER)).toBe('user-1');
 		expect(addedNotice(result.added)).toBe(
 			'Added 2 sketches and 1 canvas from this device to your account.'
@@ -62,10 +62,10 @@ describe('adoptDevice', () => {
 
 describe('addedNotice', () => {
 	it('lists only what was added, in plain English', () => {
-		expect(addedNotice({ plans: 1, canvases: 0, matches: 0 })).toBe(
+		expect(addedNotice({ sketches: 1, canvases: 0, matches: 0 })).toBe(
 			'Added 1 sketch from this device to your account.'
 		);
-		expect(addedNotice({ plans: 3, canvases: 2, matches: 1 })).toBe(
+		expect(addedNotice({ sketches: 3, canvases: 2, matches: 1 })).toBe(
 			'Added 3 sketches, 2 canvases and 1 match from this device to your account.'
 		);
 	});
@@ -91,7 +91,7 @@ describe('unsyncedCount and clearLocalData', () => {
 
 		await clearLocalData(db, storage);
 
-		expect(await db.plans.count()).toBe(0);
+		expect(await db.sketches.count()).toBe(0);
 		expect(await db.canvases.count()).toBe(0);
 		expect(await getSetting(db, SYNC_OWNER)).toBeUndefined();
 		expect(await getSetting(db, SYNC_CURSOR)).toBeUndefined();

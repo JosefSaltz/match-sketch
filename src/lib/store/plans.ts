@@ -9,7 +9,7 @@ import { nextStageOrder } from './matches';
 import { CanvasInputSchema, newSyncMeta, now, type CanvasInput, type PlanRecord } from './records';
 
 export async function listPlans(db: MatchSketchDB): Promise<PlanRecord[]> {
-	const all = await db.plans.toArray();
+	const all = await db.sketches.toArray();
 	return all
 		.filter((p) => p.deletedAt === null)
 		.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
@@ -37,12 +37,12 @@ export async function createPlan(
 		document: emptyPlanDocument(),
 		share: null
 	};
-	await db.plans.add(record);
+	await db.sketches.add(record);
 	return record;
 }
 
 export async function getPlan(db: MatchSketchDB, id: string): Promise<PlanRecord | undefined> {
-	const plan = await db.plans.get(id);
+	const plan = await db.sketches.get(id);
 	return plan && plan.deletedAt === null ? plan : undefined;
 }
 
@@ -67,8 +67,8 @@ export async function savePlanDocument(
 	expectedUpdatedAt?: string
 ): Promise<PlanRecord> {
 	const parsed = PlanDocumentSchema.parse(document);
-	return db.transaction('rw', db.plans, async () => {
-		const current = await db.plans.get(id);
+	return db.transaction('rw', db.sketches, async () => {
+		const current = await db.sketches.get(id);
 		if (!current || current.deletedAt !== null) {
 			if (current && expectedUpdatedAt !== undefined) throw new StalePlanError(id);
 			throw new Error(`Plan ${id} not found`);
@@ -77,7 +77,7 @@ export async function savePlanDocument(
 			throw new StalePlanError(id);
 		}
 		const saved: PlanRecord = { ...current, document: parsed, updatedAt: at, dirty: 1 };
-		await db.plans.put(saved);
+		await db.sketches.put(saved);
 		return saved;
 	});
 }
@@ -94,11 +94,11 @@ export async function duplicatePlan(db: MatchSketchDB, id: string): Promise<Plan
 		share: null,
 		document: { ...source.document, brief: { ...source.document.brief, stageName } }
 	};
-	await db.plans.add(record);
+	await db.sketches.add(record);
 	return record;
 }
 
 export async function deletePlan(db: MatchSketchDB, id: string): Promise<void> {
 	const stamp = now();
-	await db.plans.update(id, { deletedAt: stamp, updatedAt: stamp, dirty: 1 });
+	await db.sketches.update(id, { deletedAt: stamp, updatedAt: stamp, dirty: 1 });
 }

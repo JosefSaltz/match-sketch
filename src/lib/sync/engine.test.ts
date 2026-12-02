@@ -89,7 +89,7 @@ describe('syncOnce: push', () => {
 		const outcome = await syncOnce(db, server, () => at);
 		expect(outcome.pushed).toBe(1);
 		expect(await getPlan(db, plan.id)).toMatchObject({ version: 1, dirty: 0 });
-		expect(server.rows.get(plan.id)?.record).toMatchObject({ table: 'plans', version: 1 });
+		expect(server.rows.get(plan.id)?.record).toMatchObject({ table: 'sketches', version: 1 });
 	});
 
 	it('keeps an edit made while its push is in flight (Review Focus #2)', async () => {
@@ -105,7 +105,7 @@ describe('syncOnce: push', () => {
 		await syncOnce(db, server, () => at);
 		expect(await getPlan(db, plan.id)).toMatchObject({ version: 2, dirty: 0 });
 		const record = server.rows.get(plan.id)?.record;
-		expect(record?.table === 'plans' && record.document).toMatchObject({
+		expect(record?.table === 'sketches' && record.document).toMatchObject({
 			brief: { stageName: 'Second' }
 		});
 	});
@@ -137,7 +137,7 @@ describe('syncOnce: conflicts', () => {
 	it("keeps the server's plan and saves this device's version as a conflicted copy", async () => {
 		const plan = await namedPlan('Bay drill');
 		await syncOnce(db, server, () => at);
-		const theirs = server.rows.get(plan.id)!.record as Extract<ServerRecord, { table: 'plans' }>;
+		const theirs = server.rows.get(plan.id)!.record as Extract<ServerRecord, { table: 'sketches' }>;
 		server.edit({
 			...theirs,
 			document: { ...emptyPlanDocument(), brief: { ...emptyPlanDocument().brief, stageName: 'B' } }
@@ -167,14 +167,14 @@ describe('syncOnce: conflicts', () => {
 		server.edit(server.rows.get(plan.id)!.record as WireRecord);
 		await savePlanDocument(db, plan.id, emptyPlanDocument());
 		const outcome = await syncOnce(db, server, () => at);
-		expect(outcome.changed).toContainEqual({ table: 'plans', id: plan.id });
+		expect(outcome.changed).toContainEqual({ table: 'sketches', id: plan.id });
 	});
 
 	it('gives conflicted plan and match copies no share link (Review Focus #1)', async () => {
 		const share = { id: 'AbCdEfGhIjKlMnOpQrStUv', on: true };
 		const plan = await namedPlan('Shared stage');
 		const match = await createMatch(db, { name: 'SOF', date: '2026-05-02' });
-		await db.plans.update(plan.id, { share });
+		await db.sketches.update(plan.id, { share });
 		await db.matches.update(match.id, { share: { ...share, id: 'BbCdEfGhIjKlMnOpQrStUv' } });
 		await syncOnce(db, server, () => at);
 		for (const id of [plan.id, match.id]) server.edit(server.rows.get(id)!.record as WireRecord);
@@ -186,11 +186,11 @@ describe('syncOnce: conflicts', () => {
 		expect(outcome.conflicts).toHaveLength(2);
 		const copies = await Promise.all(
 			outcome.conflicts.map((c) =>
-				c.table === 'plans' ? db.plans.get(c.id) : db.matches.get(c.id)
+				c.table === 'sketches' ? db.sketches.get(c.id) : db.matches.get(c.id)
 			)
 		);
 		expect(copies.map((c) => c?.share)).toEqual([null, null]);
-		expect((await db.plans.get(plan.id))?.share).toEqual(share);
+		expect((await db.sketches.get(plan.id))?.share).toEqual(share);
 	});
 
 	it('names conflicted canvas and match copies the same way', async () => {
@@ -295,7 +295,7 @@ describe('syncOnce: pull', () => {
 		const outcome = await syncOnce(db, server, () => at);
 		expect(outcome.needsReload).toBe(true);
 		expect(outcome.conflicts).toEqual([]);
-		expect(await db.plans.count()).toBe(1);
+		expect(await db.sketches.count()).toBe(1);
 		expect(await getPlan(db, plan.id)).toMatchObject({
 			dirty: 1,
 			document: { brief: { stageName: 'Mine, edited' } }
@@ -308,7 +308,7 @@ describe('syncOnce: pull', () => {
 		expect(Number(await getSetting(db, SYNC_CURSOR))).toBe(server.seq);
 		// The cursor was stored by an app that understood an older schema.
 		await setSetting(db, SYNC_CURSOR_SCHEMA, '0');
-		await db.plans.delete(plan.id);
+		await db.sketches.delete(plan.id);
 		await syncOnce(db, server, () => at);
 		expect(await getPlan(db, plan.id)).toBeDefined();
 	});

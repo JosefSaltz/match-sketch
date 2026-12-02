@@ -66,7 +66,7 @@ describe('plan repository', () => {
 		const bay = await createCanvas(db, { name: 'Bay A', widthFt: 150, depthFt: 75, unit: 'yd' });
 		const p = await createPlan(db, { canvas: bay, sourceCanvasId: bay.id });
 		expect(p.share).toBeNull();
-		await db.plans.update(p.id, { share: { id: 'AbCdEfGhIjKlMnOpQrStUv', on: true } });
+		await db.sketches.update(p.id, { share: { id: 'AbCdEfGhIjKlMnOpQrStUv', on: true } });
 		expect((await duplicatePlan(db, p.id)).share).toBeNull();
 	});
 
@@ -100,7 +100,7 @@ describe('savePlanDocument with an expected base', () => {
 		const p = await createPlan(db, { canvas: bay, sourceCanvasId: bay.id });
 		const theirs = emptyPlanDocument();
 		theirs.brief.stageName = 'Theirs';
-		await db.plans.update(p.id, { document: theirs, updatedAt: '2026-11-22T09:00:00.000Z' });
+		await db.sketches.update(p.id, { document: theirs, updatedAt: '2026-11-22T09:00:00.000Z' });
 		const mine = emptyPlanDocument();
 		mine.brief.stageName = 'Mine';
 		await expect(

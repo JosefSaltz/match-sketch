@@ -50,7 +50,7 @@ describe("the editor's plan saver", () => {
 			document: { brief: { stageName: 'Edited' } }
 		});
 		expect(onStale).not.toHaveBeenCalled();
-		expect(await db.plans.count()).toBe(1);
+		expect(await db.sketches.count()).toBe(1);
 		expect(saver.bases).toEqual([saver.base]);
 	});
 
@@ -59,7 +59,7 @@ describe("the editor's plan saver", () => {
 		const onStale = vi.fn();
 		const saver = createPlanSaver({ db, planId: plan.id, base: plan.updatedAt, onStale });
 		// Another tab or a pull replaced the plan.
-		await db.plans.update(plan.id, {
+		await db.sketches.update(plan.id, {
 			document: named('Theirs'),
 			updatedAt: '2026-11-22T09:00:00.000Z'
 		});
@@ -67,7 +67,7 @@ describe("the editor's plan saver", () => {
 		await saver.save(named('Mine'), new Date().toISOString());
 		expect(onStale).toHaveBeenCalledOnce();
 		expect((await getPlan(db, plan.id))?.document.brief.stageName).toBe('Theirs');
-		const names = (await db.plans.toArray()).map((p) => p.document.brief.stageName);
+		const names = (await db.sketches.toArray()).map((p) => p.document.brief.stageName);
 		expect(names.some((n) => n.startsWith('Mine (conflicted copy'))).toBe(true);
 	});
 
@@ -82,7 +82,7 @@ describe("the editor's plan saver", () => {
 			now: () => new Date('2026-11-22T15:04:00')
 		});
 		// A pull puts another device's version in place while the editor is open.
-		await db.plans.update(plan.id, {
+		await db.sketches.update(plan.id, {
 			document: named('Theirs'),
 			updatedAt: '2026-11-22T09:00:00.000Z',
 			version: 2,

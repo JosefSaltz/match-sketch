@@ -15,8 +15,8 @@ import {
  * as the device stores them, minus `dirty`; the server owns `version` and the owner.
  */
 
-export type SyncTable = 'canvases' | 'matches' | 'plans';
-export const SYNC_TABLES: readonly SyncTable[] = ['canvases', 'matches', 'plans'];
+export type SyncTable = 'canvases' | 'matches' | 'sketches';
+export const SYNC_TABLES: readonly SyncTable[] = ['canvases', 'matches', 'sketches'];
 
 /** The plan document schema this app understands. */
 export const SUPPORTED_SCHEMA_VERSION = PLAN_SCHEMA_VERSION;
@@ -50,7 +50,7 @@ export const WireRecordSchema = z.discriminatedUnion('table', [
 	z.object({ table: z.literal('canvases'), ...canvasFields }),
 	z.object({ table: z.literal('matches'), ...matchFields, ...pushedShare }),
 	z.object({
-		table: z.literal('plans'),
+		table: z.literal('sketches'),
 		...planFields,
 		...pushedShare,
 		// An app from before schema version 2 (a stale tab) still pushes version 1; the server
@@ -71,7 +71,7 @@ export const ServerRecordSchema = z.discriminatedUnion('table', [
 	z.object({ table: z.literal('canvases'), ...canvasFields, ...version }),
 	z.object({ table: z.literal('matches'), ...matchFields, ...version, ...storedShare }),
 	z.object({
-		table: z.literal('plans'),
+		table: z.literal('sketches'),
 		...planFields,
 		...version,
 		...storedShare,
@@ -89,7 +89,7 @@ export const PushRequestSchema = z.object({
 export type PushRequest = z.infer<typeof PushRequestSchema>;
 export type PushItem = PushRequest['records'][number];
 
-const table = z.enum(['canvases', 'matches', 'plans']);
+const table = z.enum(['canvases', 'matches', 'sketches']);
 
 export const PushResultSchema = z.discriminatedUnion('status', [
 	z.object({ status: z.literal('accepted'), table, id: z.uuid(), version: z.int().min(1) }),
@@ -136,7 +136,7 @@ export function fromServer(record: ServerRecord): CanvasRecord | MatchRecord | P
 			return { ...withoutTable(record), dirty: 0 };
 		case 'matches':
 			return { ...withoutTable(record), dirty: 0 };
-		case 'plans': {
+		case 'sketches': {
 			if (record.schemaVersion > SUPPORTED_SCHEMA_VERSION) throw new Error('newer-schema');
 			const document = readPlanDocument(record.document);
 			return {

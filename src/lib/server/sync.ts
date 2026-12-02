@@ -67,7 +67,7 @@ function upgradedDocument(row: PlanRow): { schemaVersion: number; document: unkn
 
 function planRecord(row: PlanRow): ServerRecord {
 	return {
-		table: 'plans',
+		table: 'sketches',
 		id: row.id,
 		version: row.version,
 		updatedAt: row.updatedAt.toISOString(),
@@ -95,7 +95,7 @@ async function findExisting(db: Db, table: SyncTable, id: string): Promise<Exist
 			const [row] = await db.select().from(matches).where(eq(matches.id, id)).for('update');
 			return row ? { ownerId: row.ownerId, version: row.version, server: matchRecord(row) } : null;
 		}
-		case 'plans': {
+		case 'sketches': {
 			const [row] = await db.select().from(plans).where(eq(plans.id, id)).for('update');
 			return row ? { ownerId: row.ownerId, version: row.version, server: planRecord(row) } : null;
 		}
@@ -125,7 +125,7 @@ function fields(record: WireRecord) {
 			const { name, date } = record;
 			return { table: record.table, values: { updatedAt, deletedAt, name, date, ...shared } };
 		}
-		case 'plans': {
+		case 'sketches': {
 			const { matchId, stageOrder, sourceCanvasId, widthFt, depthFt, unit } = record;
 			const { document } = record;
 			const schemaVersion = PLAN_SCHEMA_VERSION;
@@ -209,7 +209,7 @@ async function tokenAllowed(db: Db, ownerId: string, record: WireRecord): Promis
 		.where(eq(shareTokens.token, token));
 	if (claim?.ownerId !== ownerId) return false;
 	// Only the record itself is left out, in its own table.
-	const otherPlan = record.table === 'plans' ? ne(plans.id, record.id) : undefined;
+	const otherPlan = record.table === 'sketches' ? ne(plans.id, record.id) : undefined;
 	const otherMatch = record.table === 'matches' ? ne(matches.id, record.id) : undefined;
 	const [p] = await db
 		.select({ id: plans.id })

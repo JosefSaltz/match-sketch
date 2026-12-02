@@ -30,11 +30,11 @@ export async function savePlanShare(
 	share: Share,
 	at: string = now()
 ): Promise<{ saved: PlanRecord; replaced: string } | null> {
-	return db.transaction('rw', db.plans, async () => {
-		const current = await db.plans.get(id);
+	return db.transaction('rw', db.sketches, async () => {
+		const current = await db.sketches.get(id);
 		if (!current || current.deletedAt !== null) return null;
 		const saved: PlanRecord = { ...current, share, updatedAt: at, dirty: 1 };
-		await db.plans.put(saved);
+		await db.sketches.put(saved);
 		return { saved, replaced: current.updatedAt };
 	});
 }

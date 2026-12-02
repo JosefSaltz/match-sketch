@@ -128,7 +128,7 @@ describe('recoverUnsavedEdits after a pull', () => {
 		const s = memoryStorage();
 		writeJournal(s, plan.id, docWith('Unsaved mine'), '2026-11-22T10:00:00.000Z', [plan.updatedAt]);
 		// Another device's version arrived before the edit was saved.
-		await db.plans.update(plan.id, {
+		await db.sketches.update(plan.id, {
 			document: docWith('Theirs'),
 			updatedAt: '2026-11-22T09:00:00.000Z'
 		});
@@ -152,7 +152,7 @@ describe('recoverUnsavedEdits with a save that landed', () => {
 		const bay = await createCanvas(db, { name: 'Bay', widthFt: 90, depthFt: 60, unit: 'yd' });
 		const plan = await createPlan(db, { canvas: bay, sourceCanvasId: bay.id });
 		const landed = '2026-11-22T10:00:00.000Z';
-		await db.plans.update(plan.id, { document: docWith('Saved'), updatedAt: landed });
+		await db.sketches.update(plan.id, { document: docWith('Saved'), updatedAt: landed });
 		const s = memoryStorage();
 		writeJournal(s, plan.id, docWith('Next'), '2026-11-22T10:00:01.000Z', [plan.updatedAt, landed]);
 		const opened = await recoverUnsavedEdits(db, s, (await getPlan(db, plan.id))!);

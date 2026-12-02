@@ -9,7 +9,7 @@ import {
 } from '../store/settings';
 import { SYNC_TABLES } from './wire';
 
-export type Added = { plans: number; canvases: number; matches: number };
+export type Added = { sketches: number; canvases: number; matches: number };
 
 /**
  * Ties the device's local records to the signed-in account. On the first sign-in, records made
@@ -20,12 +20,12 @@ export async function adoptDevice(
 	db: MatchSketchDB,
 	accountId: string
 ): Promise<{ state: 'adopted' | 'same' | 'other-account'; added: Added }> {
-	const none: Added = { plans: 0, canvases: 0, matches: 0 };
+	const none: Added = { sketches: 0, canvases: 0, matches: 0 };
 	const owner = await getSetting(db, SYNC_OWNER);
 	if (owner === accountId) return { state: 'same', added: none };
 	if (owner) return { state: 'other-account', added: none };
 	await setSetting(db, SYNC_OWNER, accountId);
-	const count = (table: 'plans' | 'canvases' | 'matches') =>
+	const count = (table: 'sketches' | 'canvases' | 'matches') =>
 		db
 			.table<{ version: number; deletedAt: string | null }>(table)
 			.filter((r) => r.version === 0 && r.deletedAt === null)
@@ -33,7 +33,7 @@ export async function adoptDevice(
 	return {
 		state: 'adopted',
 		added: {
-			plans: await count('plans'),
+			sketches: await count('sketches'),
 			canvases: await count('canvases'),
 			matches: await count('matches')
 		}
@@ -41,7 +41,7 @@ export async function adoptDevice(
 }
 
 const NOUNS: Record<keyof Added, [string, string]> = {
-	plans: ['sketch', 'sketches'],
+	sketches: ['sketch', 'sketches'],
 	canvases: ['canvas', 'canvases'],
 	matches: ['match', 'matches']
 };
@@ -71,8 +71,8 @@ export type ClearableStorage = Pick<Storage, 'length' | 'key' | 'removeItem'>;
  * unsaved-edit journal entries. Device preferences (theme, sounds) stay.
  */
 export async function clearLocalData(db: MatchSketchDB, storage: ClearableStorage): Promise<void> {
-	await db.transaction('rw', db.canvases, db.matches, db.plans, db.settings, async () => {
-		await Promise.all([db.canvases.clear(), db.matches.clear(), db.plans.clear()]);
+	await db.transaction('rw', db.canvases, db.matches, db.sketches, db.settings, async () => {
+		await Promise.all([db.canvases.clear(), db.matches.clear(), db.sketches.clear()]);
 		for (const key of SYNC_SETTINGS) await deleteSetting(db, key);
 	});
 	const prefix = journalKey('');

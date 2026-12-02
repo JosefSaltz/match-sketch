@@ -43,11 +43,38 @@ describe('local database upgrade', () => {
 		old.close();
 
 		const db = createDb(name);
-		const plan = await db.plans.get(id);
+		const plan = await db.sketches.get(id);
 		expect(plan?.schemaVersion).toBe(2);
 		expect(plan?.dirty).toBe(0);
 		expect(plan?.document.brief.stageName).toBe('Old');
 		expect(plan?.document.brief.steps.map((s) => s.text)).toEqual(['Start in box A', 'Engage T1']);
 		expect(plan?.document.brief).not.toHaveProperty('procedure');
+	});
+
+	it('moves plans into the sketches table, unsynced edits included', async () => {
+		const name = `test-${crypto.randomUUID()}`;
+		const old = new Dexie(name);
+		old.version(4).stores({
+			canvases: 'id, name, updatedAt, dirty',
+			plans: 'id, updatedAt, matchId, dirty',
+			settings: 'key',
+			matches: 'id, updatedAt, dirty'
+		});
+		const synced = {
+			...v1Plan(crypto.randomUUID()),
+			schemaVersion: 2,
+			share: null,
+			document: emptyPlanDocument()
+		};
+		const unsynced = { ...synced, id: crypto.randomUUID(), version: 0, dirty: 1 };
+		await old.table('plans').bulkAdd([synced, unsynced]);
+		old.close();
+
+		const db = createDb(name);
+		await db.open();
+		expect(db.tables.map((t) => t.name)).not.toContain('plans');
+		expect(await db.sketches.get(synced.id)).toEqual(synced);
+		expect(await db.sketches.get(unsynced.id)).toEqual(unsynced);
+		expect(await db.sketches.where('dirty').equals(1).primaryKeys()).toEqual([unsynced.id]);
 	});
 });

@@ -135,7 +135,7 @@ describe('unassignedPlans', () => {
 		const inLive = await createPlan(db, { canvas: bay, sourceCanvasId: null, matchId: live.id });
 		const loose = await createPlan(db, { canvas: bay, sourceCanvasId: null });
 		const orphan = await createPlan(db, { canvas: bay, sourceCanvasId: null });
-		await db.plans.update(orphan.id, { matchId: crypto.randomUUID(), stageOrder: 0 });
+		await db.sketches.update(orphan.id, { matchId: crypto.randomUUID(), stageOrder: 0 });
 		const plans = await listPlans(db);
 		const ids = unassignedPlans(plans, await listMatches(db)).map((p) => p.id);
 		expect(ids.sort()).toEqual([loose.id, orphan.id].sort());

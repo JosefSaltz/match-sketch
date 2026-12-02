@@ -19,7 +19,7 @@
 		const plan = data.plan;
 		// Re-read when a pull changed this plan, or when the plan wasn't here yet (a link opened
 		// on a device before its first pull).
-		const changed = syncState.changed.some((c) => c.table === 'plans' && c.id === plan?.id);
+		const changed = syncState.changed.some((c) => c.table === 'sketches' && c.id === plan?.id);
 		if (!plan || changed) untrack(() => void invalidateAll());
 	});
 </script>

@@ -41,7 +41,7 @@ function v1Document(procedure: string) {
 describe('plan schema versions', () => {
 	it('reads a version 1 plan from the server as version 2', () => {
 		const server = ServerRecordSchema.parse({
-			...toWire('plans', plan),
+			...toWire('sketches', plan),
 			version: 4,
 			schemaVersion: 1,
 			document: v1Document('Start\nEngage T1')
@@ -53,7 +53,7 @@ describe('plan schema versions', () => {
 
 	it('leaves a plan from a newer app to a reload', () => {
 		const server = ServerRecordSchema.parse({
-			...toWire('plans', plan),
+			...toWire('sketches', plan),
 			version: 4,
 			schemaVersion: 3,
 			document: {}
@@ -63,11 +63,11 @@ describe('plan schema versions', () => {
 
 	it('takes a version 1 push from an older app, upgraded', () => {
 		const wire = WireRecordSchema.parse({
-			...toWire('plans', plan),
+			...toWire('sketches', plan),
 			schemaVersion: 1,
 			document: v1Document('Start')
 		});
-		if (wire.table !== 'plans') throw new Error('expected a plan');
+		if (wire.table !== 'sketches') throw new Error('expected a plan');
 		expect(wire.document.brief.steps.map((s) => s.text)).toEqual(['Start']);
 	});
 });
@@ -76,7 +76,7 @@ describe('wire records', () => {
 	it.each([
 		['canvases', canvas],
 		['matches', match],
-		['plans', plan]
+		['sketches', plan]
 	] as const)('round-trips a %s record through the wire and back', (table, record) => {
 		const wire = WireRecordSchema.parse(toWire(table, record));
 		expect(wire).not.toHaveProperty('dirty');
@@ -86,7 +86,7 @@ describe('wire records', () => {
 	});
 
 	it('rejects a plan whose document is invalid', () => {
-		const wire = { ...toWire('plans', plan), document: { objects: 'nope' } };
+		const wire = { ...toWire('sketches', plan), document: { objects: 'nope' } };
 		expect(WireRecordSchema.safeParse(wire).success).toBe(false);
 	});
 
@@ -103,7 +103,7 @@ describe('wire records', () => {
 	});
 
 	it('recognises a plan from a newer app but will not apply it', () => {
-		const newer = { ...toWire('plans', plan), version: 1, schemaVersion: 3, document: { v: 2 } };
+		const newer = { ...toWire('sketches', plan), version: 1, schemaVersion: 3, document: { v: 2 } };
 		const server = ServerRecordSchema.parse(newer);
 		expect(() => fromServer(server)).toThrow('newer-schema');
 	});

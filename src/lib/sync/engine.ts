@@ -72,7 +72,7 @@ export function conflictName(name: string, at: Date): string {
 }
 
 function recordName(table: SyncTable, record: AnyRecord): string {
-	if (table === 'plans') {
+	if (table === 'sketches') {
 		return (record as PlanRecord).document.brief.stageName.trim() || 'Untitled stage';
 	}
 	return (record as CanvasRecord | MatchRecord).name;
@@ -119,12 +119,12 @@ async function applyConflict(
 		// dirty) and makes no copy; syncing pauses until the reload brings the newer app.
 		return { copy: null, needsReload: true };
 	}
-	const copy = await db.transaction('rw', db.canvases, db.matches, db.plans, async () => {
+	const copy = await db.transaction('rw', db.canvases, db.matches, db.sketches, async () => {
 		const current = (await table.get(sent.record.id)) ?? sent.record;
 		const name = conflictName(recordName(sent.table, current), at);
 		const meta = { ...newSyncMeta(), updatedAt: timestamp() };
 		let record: AnyRecord;
-		if (sent.table === 'plans') {
+		if (sent.table === 'sketches') {
 			const plan = current as PlanRecord;
 			record = {
 				...plan,
@@ -166,7 +166,7 @@ export async function keepAsConflictedCopy(
 	document: PlanDocument,
 	at: Date
 ): Promise<ConflictCopy | null> {
-	const stored = await db.plans.get(planId);
+	const stored = await db.sketches.get(planId);
 	if (!stored) return null;
 	const name = conflictName(document.brief.stageName.trim() || 'Untitled stage', at);
 	const copy: PlanRecord = {
@@ -177,8 +177,8 @@ export async function keepAsConflictedCopy(
 		share: null,
 		document: { ...document, brief: { ...document.brief, stageName: name } }
 	};
-	await db.plans.add(copy);
-	const conflict: ConflictCopy = { table: 'plans', id: copy.id, name };
+	await db.sketches.add(copy);
+	const conflict: ConflictCopy = { table: 'sketches', id: copy.id, name };
 	await registerConflicts(db, [conflict]);
 	return conflict;
 }

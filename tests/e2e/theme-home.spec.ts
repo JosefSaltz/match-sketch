@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { createCanvas, createPlanFromCanvas, themeBaseRgb } from './helpers';
+import { createCanvas, createPlanFromCanvas, homeAction, themeBaseRgb } from './helpers';
 
 test('home has a patterned top bar with the page actions', async ({ page }) => {
 	await page.goto('/');
@@ -37,7 +37,7 @@ test('buttons are big enough to touch', async ({ page }) => {
 test('a dialog scrolls on a short screen so its buttons stay reachable', async ({ page }) => {
 	await page.setViewportSize({ width: 800, height: 320 });
 	await page.goto('/');
-	await page.getByRole('button', { name: 'New canvas' }).click();
+	await homeAction(page, 'button', 'New canvas');
 	// Playwright can scroll clipped content into view; a person needs the dialog itself to scroll.
 	const scrollable = await page
 		.getByRole('dialog')

@@ -1,10 +1,22 @@
 import { expect, type Page } from '@playwright/test';
 
+/**
+ * Clicks one of the home page's header actions. When the bar is too narrow for them they fold
+ * into the Menu drawer, so this opens it first.
+ */
+export async function homeAction(page: Page, role: 'button' | 'link', name: string): Promise<void> {
+	const action = page.getByRole(role, { name, exact: true });
+	const menu = page.getByRole('banner').getByRole('button', { name: 'Menu', exact: true });
+	await action.or(menu).first().waitFor();
+	if (await menu.isVisible()) await menu.click();
+	await action.click();
+}
+
 export type CanvasFields = { name: string; width: string; depth: string; unit: 'Feet' | 'Yards' };
 
 /** Creates a canvas from the home page's "New canvas" dialog. */
 export async function createCanvas(page: Page, c: CanvasFields): Promise<void> {
-	await page.getByRole('button', { name: 'New canvas' }).click();
+	await homeAction(page, 'button', 'New canvas');
 	const dialog = page.getByRole('dialog');
 	await dialog.getByLabel('Name').fill(c.name);
 	await dialog.getByLabel('Unit').selectOption({ label: c.unit });
@@ -16,7 +28,7 @@ export async function createCanvas(page: Page, c: CanvasFields): Promise<void> {
 
 /** From the home page: new plan on a saved canvas; returns the new plan's id. */
 export async function createPlanFromCanvas(page: Page, canvasName: string): Promise<string> {
-	await page.getByRole('link', { name: 'New plan' }).click();
+	await homeAction(page, 'link', 'New plan');
 	await page.getByLabel('Use a saved canvas').check();
 	await page.getByRole('combobox', { name: 'Canvas' }).selectOption({ label: canvasName });
 	await page.getByRole('button', { name: 'Create plan' }).click();
@@ -59,7 +71,7 @@ export async function themeBaseRgb(page: Page): Promise<string> {
 
 /** From the home page: "New match" with a name (and date, YYYY-MM-DD); lands on the match. */
 export async function createMatch(page: Page, name: string, date?: string): Promise<string> {
-	await page.getByRole('button', { name: 'New match' }).click();
+	await homeAction(page, 'button', 'New match');
 	const dialog = page.getByRole('dialog');
 	await dialog.getByLabel('Name').fill(name);
 	if (date) await dialog.getByLabel('Date').fill(date);

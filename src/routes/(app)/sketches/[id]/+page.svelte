@@ -28,7 +28,7 @@
 	<title
 		>{data.plan
 			? `${planTitle(data.plan, effectiveStageNumber(data.plan, data.match?.order ?? null))} · Match Sketch`
-			: 'Plan not found · Match Sketch'}</title
+			: 'Sketch not found · Match Sketch'}</title
 	>
 </svelte:head>
 
@@ -38,7 +38,7 @@
 	{/key}
 {:else}
 	<main class="mx-auto max-w-2xl px-4 py-8">
-		<h1 class="m-0 mb-3 font-display text-2xl tracking-wide uppercase">Plan not found</h1>
-		<p><a class="underline" href={resolve('')}>Back to your plans</a></p>
+		<h1 class="m-0 mb-3 font-display text-2xl tracking-wide uppercase">Sketch not found</h1>
+		<p><a class="underline" href={resolve('')}>Back to your sketches</a></p>
 	</main>
 {/if}

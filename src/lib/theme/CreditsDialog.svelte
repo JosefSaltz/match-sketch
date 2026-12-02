@@ -9,8 +9,8 @@
 {#if open}
 	<Dialog title="About & credits" onclose={() => (open = false)}>
 		<p class="m-0">
-			Match Sketch draws stage plans for practical shooting matches. The camo themes are traced from
-			the references below; the plaid themes are original designs.
+			Match Sketch draws stage sketches for practical shooting matches. The camo themes are traced
+			from the references below; the plaid themes are original designs.
 		</p>
 		<ul class="m-0 grid list-none gap-3 p-0 text-sm">
 			{#each CREDITS as c (c.id)}

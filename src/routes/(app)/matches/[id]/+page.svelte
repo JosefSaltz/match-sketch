@@ -230,8 +230,8 @@
 					<h2 id="stages-heading" class="m-0 mr-auto font-display text-xl tracking-wide uppercase">
 						Stages
 					</h2>
-					<Button href={`${resolve('/(app)/plans/new')}?match=${m.id}`}>New stage</Button>
-					<Button onclick={openAdd}>Add existing plan</Button>
+					<Button href={`${resolve('/(app)/sketches/new')}?match=${m.id}`}>New stage</Button>
+					<Button onclick={openAdd}>Add existing sketch</Button>
 					<Button href={resolve('/(app)/matches/[id]/print', { id: m.id })}>Print match</Button>
 					<Button onclick={() => (sharing = true)}>Share</Button>
 				</div>
@@ -262,7 +262,7 @@
 										{formatDimensions(plan.widthFt, plan.depthFt, plan.unit)}
 									</span>
 								</span>
-								<Button variant="primary" href={resolve('/(app)/plans/[id]', { id: plan.id })}>
+								<Button variant="primary" href={resolve('/(app)/sketches/[id]', { id: plan.id })}>
 									Open
 								</Button>
 								<Button
@@ -296,19 +296,19 @@
 					</ol>
 				{:else}
 					<p class="m-0 text-muted">
-						No stages yet. Start one with “New stage” or add a plan you already have.
+						No stages yet. Start one with “New stage” or add a sketch you already have.
 					</p>
 				{/if}
 			</section>
 		{:else}
 			<h1 class="m-0 mb-3 font-display text-2xl tracking-wide uppercase">Match not found</h1>
-			<p><a class="underline" href={resolve('')}>Back to your plans</a></p>
+			<p><a class="underline" href={resolve('')}>Back to your sketches</a></p>
 		{/if}
 	</main>
 </div>
 
 {#if adding}
-	<Dialog title="Add existing plan" onclose={() => (adding = false)}>
+	<Dialog title="Add existing sketch" onclose={() => (adding = false)}>
 		<div class="grid gap-4">
 			{#if unassigned.length}
 				<ul class="m-0 grid list-none gap-2 p-0">
@@ -325,7 +325,7 @@
 					{/each}
 				</ul>
 			{:else}
-				<p class="m-0 text-muted">No unassigned plans.</p>
+				<p class="m-0 text-muted">No unassigned sketches.</p>
 			{/if}
 			<div class="flex justify-end">
 				<Button variant="primary" onclick={() => (adding = false)}>Done</Button>
@@ -346,8 +346,8 @@
 
 {#if deleting}
 	<ConfirmDialog
-		title="Delete plan"
-		message={`Delete plan "${deleting.title}"?`}
+		title="Delete sketch"
+		message={`Delete sketch "${deleting.title}"?`}
 		confirmLabel="Delete"
 		onconfirm={confirmDelete}
 		oncancel={() => (deleting = null)}

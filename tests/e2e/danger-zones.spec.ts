@@ -80,7 +80,7 @@ test('9mm fan needs a shooting position', async ({ page }) => {
 	await expect(legend(page)).toContainText('AR 385-63 ¶3-1b');
 	await expect(legend(page)).toContainText('Table 5-4');
 	await expect(legend(page)).toContainText('Thin lines: dispersion area');
-	await expect(legend(page)).toContainText('computed by Match Sketch from this plan');
+	await expect(legend(page)).toContainText('computed by Match Sketch from this sketch');
 });
 
 test('edge tags show one unit, yards or meters as chosen', async ({ page }) => {
@@ -164,7 +164,7 @@ test('nothing is drawn without steel targets', async ({ page }) => {
 		await setLayer(page, label, true);
 	await expect(splash(page)).toHaveCount(0);
 	await expect(fan(page)).toHaveCount(0);
-	await expect(legend(page)).toContainText('No steel targets on the plan.');
+	await expect(legend(page)).toContainText('No steel targets on the sketch.');
 });
 
 test('the legend collapses and expands', async ({ page }) => {

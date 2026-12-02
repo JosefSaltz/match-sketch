@@ -19,5 +19,5 @@ export function toWinAnsi(text: string): string {
 /** A file name from a title: letters, digits, spaces, dashes and underscores only. */
 export function pdfFileName(title: string): string {
 	const base = title.replace(/[^\p{L}\p{N} _-]+/gu, '').trim();
-	return `${base || 'plan'}.pdf`;
+	return `${base || 'sketch'}.pdf`;
 }

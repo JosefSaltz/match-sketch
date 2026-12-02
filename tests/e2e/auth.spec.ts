@@ -4,11 +4,11 @@ import { MD, SIGNED_OUT, signIn } from './support/accounts';
 test.use({ storageState: SIGNED_OUT });
 
 test('signed out, an app page sends you to sign in and back', async ({ page }) => {
-	await page.goto('/plans/new');
-	await expect(page).toHaveURL('/sign-in?next=%2Fplans%2Fnew');
+	await page.goto('/sketches/new');
+	await expect(page).toHaveURL('/sign-in?next=%2Fsketches%2Fnew');
 	await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 	await signIn(page, MD);
-	await expect(page).toHaveURL('/plans/new');
+	await expect(page).toHaveURL('/sketches/new');
 });
 
 test('a wrong password says so', async ({ page }) => {

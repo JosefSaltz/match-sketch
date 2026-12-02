@@ -112,7 +112,7 @@
 	{:else}
 		<main class="mx-auto max-w-2xl px-4 py-8">
 			<h1 class="m-0 mb-3 font-display text-2xl tracking-wide uppercase">Match not found</h1>
-			<p><a class="underline" href={resolve('')}>Back to your plans</a></p>
+			<p><a class="underline" href={resolve('')}>Back to your sketches</a></p>
 		</main>
 	{/if}
 </div>

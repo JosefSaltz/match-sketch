@@ -8,7 +8,7 @@
 	let { onclose }: { onclose: () => void } = $props();
 
 	function href(copy: ConflictCopy): string {
-		if (copy.table === 'plans') return resolve('/(app)/plans/[id]', { id: copy.id });
+		if (copy.table === 'plans') return resolve('/(app)/sketches/[id]', { id: copy.id });
 		if (copy.table === 'matches') return resolve('/(app)/matches/[id]', { id: copy.id });
 		return resolve('/(app)');
 	}

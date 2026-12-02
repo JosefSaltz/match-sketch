@@ -102,7 +102,7 @@ test('a shared match lists its stages in order and opens each one', async ({
 		await page.goto(`/matches/${matchId}`);
 		await page.getByRole('link', { name: 'New stage' }).click();
 		await page.getByLabel('Use a saved canvas').check();
-		await page.getByRole('button', { name: 'Create plan' }).click();
+		await page.getByRole('button', { name: 'Create sketch' }).click();
 		await expect(page.getByTestId('bay')).toBeVisible();
 		await fillBrief(page, { 'Stage name': name });
 	}

@@ -37,7 +37,7 @@ test('a signed-in device opens and edits offline, then syncs (Review Focus #5)',
 	await expect(plans).toHaveCount(1);
 
 	await plans.getByRole('link', { name: 'Open' }).click();
-	await expect(page).toHaveURL(`/plans/${planId}`);
+	await expect(page).toHaveURL(`/sketches/${planId}`);
 	await dragFromPalette(page, 'popper', await bayPoint(page, 0.5, 0.5));
 	await expect(page.getByTestId('object')).toHaveCount(1);
 	await expect(syncStatus(page)).toHaveAttribute('data-state', 'Offline');
@@ -46,7 +46,7 @@ test('a signed-in device opens and edits offline, then syncs (Review Focus #5)',
 	await synced(page);
 	const other = await otherDevice(browser, baseURL!, account);
 	await synced(other.page);
-	await other.page.goto(`/plans/${planId}`);
+	await other.page.goto(`/sketches/${planId}`);
 	await eventually(other.page, other.page.getByTestId('object'), (n) => n === 1);
 	await other.context.close();
 });

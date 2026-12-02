@@ -41,12 +41,12 @@ export async function adoptDevice(
 }
 
 const NOUNS: Record<keyof Added, [string, string]> = {
-	plans: ['plan', 'plans'],
+	plans: ['sketch', 'sketches'],
 	canvases: ['canvas', 'canvases'],
 	matches: ['match', 'matches']
 };
 
-/** "Added 2 plans and 1 canvas from this device to your account.", or null if nothing was. */
+/** "Added 2 sketches and 1 canvas from this device to your account.", or null if nothing was. */
 export function addedNotice(added: Added): string | null {
 	const parts = (Object.keys(NOUNS) as (keyof Added)[])
 		.filter((kind) => added[kind] > 0)

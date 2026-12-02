@@ -40,7 +40,7 @@
 	});
 
 	async function open(planId: string) {
-		await goto(resolve('/(app)/plans/[id]', { id: planId }));
+		await goto(resolve('/(app)/sketches/[id]', { id: planId }));
 	}
 
 	async function createFromSaved(event: SubmitEvent) {
@@ -68,7 +68,7 @@
 </script>
 
 <svelte:head>
-	<title>New plan · Match Sketch</title>
+	<title>New sketch · Match Sketch</title>
 </svelte:head>
 
 <div class="min-h-full bg-surface">
@@ -83,7 +83,7 @@
 	<ThemePicker bind:open={pickingTheme} />
 
 	<main class="mx-auto grid max-w-xl gap-5 px-4 py-8">
-		<h1 class="m-0 font-display text-2xl tracking-wide uppercase">New plan</h1>
+		<h1 class="m-0 font-display text-2xl tracking-wide uppercase">New sketch</h1>
 
 		{#if loaded}
 			<div
@@ -143,11 +143,11 @@
 							</p>
 						{/if}
 						<div class="flex justify-end">
-							<Button type="submit" variant="primary">Create plan</Button>
+							<Button type="submit" variant="primary">Create sketch</Button>
 						</div>
 					</form>
 				{:else}
-					<CanvasForm submitLabel="Create plan" showSaveToLibrary onsubmit={createFromNew} />
+					<CanvasForm submitLabel="Create sketch" showSaveToLibrary onsubmit={createFromNew} />
 				{/if}
 			</div>
 		{/if}

@@ -357,7 +357,7 @@
 			<Button class="max-lg:w-full" onclick={from(() => (sharing = true))}>Share</Button>
 			<Button
 				class="max-lg:w-full"
-				href={resolve('/(app)/plans/[id]/print', { id: editor.plan.id })}
+				href={resolve('/(app)/sketches/[id]/print', { id: editor.plan.id })}
 			>
 				Print
 			</Button>

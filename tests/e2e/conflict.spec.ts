@@ -35,7 +35,7 @@ test('a plan edited on two devices at once keeps both versions (Review Focus #1)
 	await context.setOffline(true);
 	await expect(syncStatus(page)).toHaveAttribute('data-state', 'Offline');
 	await setStageName(page, 'Bay drill A');
-	await b.page.goto(`/plans/${planId}`);
+	await b.page.goto(`/sketches/${planId}`);
 	await setStageName(b.page, 'Bay drill B');
 	await pushed(b.page);
 

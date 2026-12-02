@@ -14,6 +14,6 @@ describe('toWinAnsi', () => {
 describe('pdfFileName', () => {
 	it('keeps a readable title and drops unsafe characters', () => {
 		expect(pdfFileName('Stage 3 — Bunker/Down')).toBe('Stage 3  BunkerDown.pdf');
-		expect(pdfFileName('  ')).toBe('plan.pdf');
+		expect(pdfFileName('  ')).toBe('sketch.pdf');
 	});
 });

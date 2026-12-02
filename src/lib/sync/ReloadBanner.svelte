@@ -9,7 +9,7 @@
 		class="flex w-full flex-wrap items-center gap-3 border-b-[3px] border-black bg-yellow-300 px-4 py-2 text-sm"
 	>
 		<span class="mr-auto">
-			A newer version of Match Sketch saved some of your plans. Reload to update.
+			A newer version of Match Sketch saved some of your sketches. Reload to update.
 		</span>
 		<Button onclick={() => location.reload()}>Reload</Button>
 	</div>

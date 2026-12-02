@@ -10,7 +10,7 @@ for (const name of ['first', 'second']) {
 		await createPlanFromCanvas(page, `Bay ${name}`);
 		await page.goto('/');
 		await expect(page.getByText(account.email)).toBeVisible();
-		await expect(page.getByRole('heading', { name: 'Unassigned plans' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Unassigned sketches' })).toBeVisible();
 		await expect(page.locator('section[aria-labelledby="plans-heading"] li')).toHaveCount(1);
 	});
 }

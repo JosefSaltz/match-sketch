@@ -44,7 +44,7 @@ describe('adoptDevice', () => {
 		expect(result).toEqual({ state: 'adopted', added: { plans: 2, canvases: 1, matches: 0 } });
 		expect(await getSetting(db, SYNC_OWNER)).toBe('user-1');
 		expect(addedNotice(result.added)).toBe(
-			'Added 2 plans and 1 canvas from this device to your account.'
+			'Added 2 sketches and 1 canvas from this device to your account.'
 		);
 	});
 
@@ -63,10 +63,10 @@ describe('adoptDevice', () => {
 describe('addedNotice', () => {
 	it('lists only what was added, in plain English', () => {
 		expect(addedNotice({ plans: 1, canvases: 0, matches: 0 })).toBe(
-			'Added 1 plan from this device to your account.'
+			'Added 1 sketch from this device to your account.'
 		);
 		expect(addedNotice({ plans: 3, canvases: 2, matches: 1 })).toBe(
-			'Added 3 plans, 2 canvases and 1 match from this device to your account.'
+			'Added 3 sketches, 2 canvases and 1 match from this device to your account.'
 		);
 	});
 });

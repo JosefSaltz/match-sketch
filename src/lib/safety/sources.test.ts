@@ -104,7 +104,7 @@ describe('danger zone sources', () => {
 			fanLetters:
 				'X = maximum range (Distance X, AR 385-63 Fig. 5-3); W = ricochet width beyond the dispersion edge; Y = farthest downrange point of a lateral ricochet (¶5-2b).',
 			noLimit: 'Dotted continuation: Pistol NZ gives no outer limit.',
-			pastBay: '“past bay” distances are computed by Match Sketch from this plan, not published.'
+			pastBay: '“past bay” distances are computed by Match Sketch from this sketch, not published.'
 		});
 	});
 
@@ -118,7 +118,7 @@ describe('danger zone sources', () => {
 	});
 
 	it('hints at what is missing when a layer has nothing to draw', () => {
-		expect(LEGEND_NO_STEEL).toBe('No steel targets on the plan.');
+		expect(LEGEND_NO_STEEL).toBe('No steel targets on the sketch.');
 		expect(LEGEND_NO_FIRING_POINT).toBe(
 			'Add a shooting position or shooting box to see the ricochet fan.'
 		);

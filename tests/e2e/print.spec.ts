@@ -24,7 +24,7 @@ async function fillBrief(page: Page, fields: Record<string, string>) {
 
 async function openPrint(page: Page) {
 	await page.getByRole('link', { name: 'Print' }).click();
-	await expect(page).toHaveURL(/\/plans\/[0-9a-f-]{36}\/print$/);
+	await expect(page).toHaveURL(/\/sketches\/[0-9a-f-]{36}\/print$/);
 	await expect(pages(page).first()).toBeVisible();
 }
 
@@ -72,12 +72,12 @@ test.describe('a 50 × 25 yd bay', () => {
 		await dragFromPalette(page, 'barrel', await bayPoint(page, 0.6, 0.6));
 		await expect(page.getByTestId('save-status')).toHaveText('Saved');
 		await page.goto('/');
-		const card = page.getByRole('region', { name: 'Unassigned plans' }).getByRole('listitem');
+		const card = page.getByRole('region', { name: 'Unassigned sketches' }).getByRole('listitem');
 		const thumb = card.getByTestId('plan-thumbnail');
 		await expect(thumb).toHaveAttribute('aria-label', 'Diagram of Untitled stage');
 		await expect(thumb.locator('[data-print-object]')).toHaveCount(2);
 		await createMatch(page, 'DRRC November');
-		await page.getByRole('button', { name: 'Add existing plan' }).click();
+		await page.getByRole('button', { name: 'Add existing sketch' }).click();
 		await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click();
 		await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
 		const row = page.getByRole('region', { name: 'Stages' }).getByRole('listitem');

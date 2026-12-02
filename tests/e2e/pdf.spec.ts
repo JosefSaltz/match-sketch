@@ -69,7 +69,7 @@ test('a shared plan prints its QR code, in the preview and the PDF', async ({ pa
 	expect(pageCount(pdf)).toBe(1);
 	expect(pdf).not.toMatch(/\/Subtype\s*\/Image/);
 
-	await page.getByRole('link', { name: 'Back to plan' }).click();
+	await page.getByRole('link', { name: 'Back to sketch' }).click();
 	await page.getByRole('button', { name: 'Share' }).click();
 	await dialog.getByRole('switch').uncheck();
 	await dialog.getByRole('button', { name: 'Done' }).click();

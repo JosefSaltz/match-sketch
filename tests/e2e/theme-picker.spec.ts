@@ -46,7 +46,7 @@ test('the picker marks the current theme after moving between screens', async ({
 	await page.getByRole('button', { name: 'Theme' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Fudd Orange' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
-	await page.getByRole('link', { name: 'New plan' }).click();
+	await page.getByRole('link', { name: 'New sketch' }).click();
 	await page.getByRole('button', { name: 'Theme' }).click();
 	await expect(
 		page.getByRole('dialog').getByRole('button', { name: 'Fudd Orange' })

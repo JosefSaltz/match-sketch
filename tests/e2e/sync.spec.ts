@@ -102,7 +102,7 @@ test.describe('with requests routed', () => {
 		await page.unroute('**/api/sync/**');
 		await page.reload();
 		await expect(
-			page.getByText('Added 1 plan and 1 canvas from this device to your account.')
+			page.getByText('Added 1 sketch and 1 canvas from this device to your account.')
 		).toBeVisible();
 		await synced(page);
 		const other = await otherDevice(browser, baseURL!, account);
@@ -125,7 +125,7 @@ test('a plan saved by a newer app asks for a reload', async ({ page, account }) 
 	);
 	await page.reload();
 	await expect(
-		page.getByText('A newer version of Match Sketch saved some of your plans. Reload to update.')
+		page.getByText('A newer version of Match Sketch saved some of your sketches. Reload to update.')
 	).toBeVisible({ timeout: 15_000 });
 	await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
 });
@@ -141,7 +141,7 @@ test('a plan link opened on a new device shows the plan once it arrives', async 
 	const context = await browser.newContext({ baseURL, reducedMotion: 'reduce' });
 	const fresh = await context.newPage();
 	// Signing in from the link lands straight on the plan, before the first pull.
-	await fresh.goto(`/sign-in?next=${encodeURIComponent(`/plans/${planId}`)}`);
+	await fresh.goto(`/sign-in?next=${encodeURIComponent(`/sketches/${planId}`)}`);
 	await signIn(fresh, account);
 	await expect(fresh.getByRole('tab', { name: 'Brief' })).toBeVisible({ timeout: 15_000 });
 	await context.close();

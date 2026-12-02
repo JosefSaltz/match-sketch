@@ -4,7 +4,7 @@ import { expect, test } from './fixtures';
 import { createCanvas, createMatch, createPlanFromCanvas } from './helpers';
 
 const myMatches = (page: Page) => page.getByRole('region', { name: 'My matches' });
-const unassigned = (page: Page) => page.getByRole('region', { name: 'Unassigned plans' });
+const unassigned = (page: Page) => page.getByRole('region', { name: 'Unassigned sketches' });
 
 test.describe('home page', () => {
 	test('create a match from the home page', async ({ page }) => {
@@ -34,7 +34,7 @@ test.describe('home page', () => {
 		await expect(myMatches(page).getByRole('listitem')).toContainText('No date');
 	});
 
-	test('plans list under "Unassigned plans"', async ({ page }) => {
+	test('plans list under "Unassigned sketches"', async ({ page }) => {
 		await page.goto('/');
 		await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
 		await createPlanFromCanvas(page, 'Bay A');
@@ -67,7 +67,7 @@ async function namedPlan(page: Page, name: string) {
 const stages = (page: Page) => page.getByRole('region', { name: 'Stages' }).getByRole('listitem');
 
 async function addExisting(page: Page, names: string[]) {
-	await page.getByRole('button', { name: 'Add existing plan' }).click();
+	await page.getByRole('button', { name: 'Add existing sketch' }).click();
 	const dialog = page.getByRole('dialog');
 	for (const name of names) {
 		await dialog
@@ -140,7 +140,7 @@ test.describe('match screen', () => {
 		await page.goto('/');
 		await myMatches(page).getByRole('button', { name: 'Delete' }).click();
 		await expect(page.getByRole('dialog')).toContainText(
-			'Delete match "DRRC November"? Its 1 stage stays as an unassigned plan.'
+			'Delete match "DRRC November"? Its 1 stage stays as an unassigned sketch.'
 		);
 		await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 		await expect(myMatches(page).getByRole('listitem')).toHaveCount(0);
@@ -156,7 +156,7 @@ test.describe('match screen', () => {
 		await expect(stages(page)).toHaveCount(3);
 		await expect(stages(page).nth(2)).toContainText('Stage 3 — Alpha (copy)');
 		await stages(page).filter({ hasText: 'Bravo' }).getByRole('button', { name: 'Delete' }).click();
-		await expect(page.getByRole('dialog')).toContainText('Delete plan "Stage 2 — Bravo"?');
+		await expect(page.getByRole('dialog')).toContainText('Delete sketch "Stage 2 — Bravo"?');
 		await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 		await expect(stages(page)).toHaveCount(2);
 		await expect(stages(page).nth(1)).toContainText('Stage 2 — Alpha (copy)');
@@ -205,7 +205,7 @@ test.describe('plans in a match', () => {
 			matchUrl.split('/').at(-1)!
 		);
 		await page.getByLabel('Use a saved canvas').check();
-		await page.getByRole('button', { name: 'Create plan' }).click();
+		await page.getByRole('button', { name: 'Create sketch' }).click();
 		await expect(page.getByTestId('bay')).toBeVisible();
 		await expect(page.getByRole('banner')).toContainText('Stage 2');
 		await page.getByRole('tab', { name: 'Brief' }).click();
@@ -234,10 +234,10 @@ test.describe('plans in a match', () => {
 
 	test('the new-plan page can put a plan into a match', async ({ page }) => {
 		await page.goto('/');
-		await page.getByRole('link', { name: 'New plan' }).click();
+		await page.getByRole('link', { name: 'New sketch' }).click();
 		await page.getByLabel('Match', { exact: true }).selectOption({ label: 'DRRC November' });
 		await page.getByLabel('Use a saved canvas').check();
-		await page.getByRole('button', { name: 'Create plan' }).click();
+		await page.getByRole('button', { name: 'Create sketch' }).click();
 		await expect(page.getByRole('banner')).toContainText('Stage 2');
 		await page.goto('/');
 		await expect(myMatches(page).getByRole('listitem')).toContainText('2 stages');

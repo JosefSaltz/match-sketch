@@ -25,7 +25,7 @@
 
 {#if bypassed}
 	<p role="status" class="m-0 bg-amber-100 px-4 py-2 text-sm">
-		Sign-in is skipped for local dev. Plans stay in this browser and don't sync.
+		Sign-in is skipped for local dev. Sketches stay in this browser and don't sync.
 	</p>
 {/if}
 <ReloadBanner />

@@ -26,7 +26,7 @@ describe('sessionState', () => {
 
 describe('safeNext (Review Focus #1)', () => {
 	it('keeps a same-origin path with its query', () => {
-		expect(safeNext('/plans/abc?x=1')).toBe('/plans/abc?x=1');
+		expect(safeNext('/sketches/abc?x=1')).toBe('/sketches/abc?x=1');
 	});
 
 	it.each([
@@ -37,7 +37,7 @@ describe('safeNext (Review Focus #1)', () => {
 		'https://evil.example',
 		'/\\evil.example',
 		'javascript:alert(1)',
-		'plans/abc',
+		'sketches/abc',
 		'/sign-in?next=/',
 		'/sign-in',
 		'/.//evil.example',

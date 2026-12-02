@@ -8,7 +8,7 @@ test('on a laptop the actions sit in one row, even with a long email', async ({ 
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto('/');
 	const bar = page.getByRole('banner');
-	const newPlan = bar.getByRole('link', { name: 'New plan' });
+	const newPlan = bar.getByRole('link', { name: 'New sketch' });
 	const signOut = bar.getByRole('button', { name: 'Sign out' });
 	await expect(newPlan).toBeVisible();
 	await expect(menuButton(page)).toHaveCount(0);
@@ -21,14 +21,14 @@ test.describe('phone', () => {
 	test('the actions fold into a menu and the page does not scroll sideways', async ({ page }) => {
 		await page.goto('/');
 		await expect(menuButton(page)).toBeVisible();
-		await expect(page.getByRole('link', { name: 'New plan' })).toBeHidden();
+		await expect(page.getByRole('link', { name: 'New sketch' })).toBeHidden();
 		expect(
 			await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 		).toBe(true);
 
 		await menuButton(page).click();
 		const menu = page.getByRole('dialog', { name: 'Menu' });
-		await expect(menu.getByRole('link', { name: 'New plan' })).toBeVisible();
+		await expect(menu.getByRole('link', { name: 'New sketch' })).toBeVisible();
 		await expect(menu.getByRole('button', { name: 'Sign out' })).toBeVisible();
 		await expect(menu.getByRole('button', { name: 'Close menu' })).toBeFocused();
 		await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
@@ -58,7 +58,7 @@ test.describe('phone', () => {
 		await page.goto('/');
 		await expect(menuButton(page)).toBeVisible();
 		await page.setViewportSize({ width: 1280, height: 800 });
-		await expect(page.getByRole('banner').getByRole('link', { name: 'New plan' })).toBeVisible();
+		await expect(page.getByRole('banner').getByRole('link', { name: 'New sketch' })).toBeVisible();
 		await expect(menuButton(page)).toHaveCount(0);
 	});
 });

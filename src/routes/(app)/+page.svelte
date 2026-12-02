@@ -152,8 +152,8 @@
 			n === 0
 				? ''
 				: n === 1
-					? ' Its 1 stage stays as an unassigned plan.'
-					: ` Its ${n} stages stay as unassigned plans.`;
+					? ' Its 1 stage stays as an unassigned sketch.'
+					: ` Its ${n} stages stay as unassigned sketches.`;
 		return `Delete match "${m.name}"?${rest}`;
 	}
 
@@ -223,7 +223,7 @@
 			{@const heading = 'm-0 text-xs font-bold tracking-wider text-muted uppercase'}
 			<div class={[group, menu && 'border-b-2 border-border']}>
 				{#if menu}<h3 class={heading}>Create</h3>{/if}
-				<Button class={wide} href={resolve('plans/new')}>New plan</Button>
+				<Button class={wide} href={resolve('sketches/new')}>New sketch</Button>
 				<Button class={wide} onclick={() => (creatingMatch = true)}>New match</Button>
 				<Button class={wide} onclick={() => (canvasDialog = { mode: 'create' })}>New canvas</Button>
 			</div>
@@ -295,7 +295,7 @@
 
 		<section aria-labelledby="plans-heading" class="grid gap-4">
 			<h2 id="plans-heading" class="m-0 font-display text-2xl tracking-wide uppercase">
-				Unassigned plans
+				Unassigned sketches
 			</h2>
 			{#if unassigned.length}
 				<ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-5 p-0">
@@ -315,7 +315,7 @@
 									<span>Edited {edited(plan.updatedAt)}</span>
 								</p>
 								<div class="flex flex-wrap gap-2">
-									<Button variant="primary" href={resolve('/(app)/plans/[id]', { id: plan.id })}>
+									<Button variant="primary" href={resolve('/(app)/sketches/[id]', { id: plan.id })}>
 										Open
 									</Button>
 									<Button onclick={() => duplicate(plan)}>Duplicate</Button>
@@ -327,7 +327,9 @@
 				</ul>
 			{:else}
 				<p class="m-0 text-muted">
-					{plans.length ? 'No unassigned plans.' : 'No plans yet. Start one with “New plan”.'}
+					{plans.length
+						? 'No unassigned sketches.'
+						: 'No sketches yet. Start one with “New sketch”.'}
 				</p>
 			{/if}
 		</section>
@@ -353,7 +355,7 @@
 				</ul>
 			{:else}
 				<p class="m-0 text-muted">
-					No saved canvases yet. Save a bay's dimensions here to reuse them in plans.
+					No saved canvases yet. Save a bay's dimensions here to reuse them in sketches.
 				</p>
 			{/if}
 		</section>
@@ -386,8 +388,8 @@
 
 {#if deletingPlan}
 	<ConfirmDialog
-		title="Delete plan"
-		message={`Delete plan "${planTitle(deletingPlan)}"?`}
+		title="Delete sketch"
+		message={`Delete sketch "${planTitle(deletingPlan)}"?`}
 		confirmLabel="Delete"
 		onconfirm={confirmDeletePlan}
 		oncancel={() => (deletingPlan = null)}

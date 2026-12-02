@@ -116,12 +116,12 @@ export const LEGEND_MARKS = {
 	/** While Pistol NZ splash is on. */
 	noLimit: 'Dotted continuation: Pistol NZ gives no outer limit.',
 	/** While any layer is on. */
-	pastBay: '“past bay” distances are computed by Match Sketch from this plan, not published.'
+	pastBay: '“past bay” distances are computed by Match Sketch from this sketch, not published.'
 } as const;
 
 export const LEGEND_NO_BERMS = 'Berms and baffles are not modeled.';
 /** While any layer is on and the plan has no steel target to draw from. */
-export const LEGEND_NO_STEEL = 'No steel targets on the plan.';
+export const LEGEND_NO_STEEL = 'No steel targets on the sketch.';
 /** While a fan is on and the plan has no firing point. */
 export const LEGEND_NO_FIRING_POINT =
 	'Add a shooting position or shooting box to see the ricochet fan.';

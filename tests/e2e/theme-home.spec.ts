@@ -6,7 +6,7 @@ test('home has a patterned top bar with the page actions', async ({ page }) => {
 	const bar = page.getByRole('banner');
 	await expect(bar).toHaveCSS('background-color', await themeBaseRgb(page));
 	await expect(bar.getByRole('img', { name: 'Match Sketch' })).toBeVisible();
-	await expect(bar.getByRole('link', { name: 'New plan' })).toBeVisible();
+	await expect(bar.getByRole('link', { name: 'New sketch' })).toBeVisible();
 	await expect(bar.getByRole('button', { name: 'New canvas' })).toBeVisible();
 });
 
@@ -15,7 +15,7 @@ test('plans show as cards with a patterned header', async ({ page }) => {
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
 	await createPlanFromCanvas(page, 'Bay A');
 	await page.goto('/');
-	const card = page.getByRole('region', { name: 'Unassigned plans' }).getByRole('listitem');
+	const card = page.getByRole('region', { name: 'Unassigned sketches' }).getByRole('listitem');
 	await expect(card.locator('header')).toHaveCSS('background-color', await themeBaseRgb(page));
 	await expect(card).toContainText('Untitled stage');
 	await expect(card).toContainText('50 × 25 yd');

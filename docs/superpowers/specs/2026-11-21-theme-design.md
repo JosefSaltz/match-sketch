@@ -65,7 +65,7 @@ Each user picks a **theme** for the app: a solid color, a plaid, or an authentic
 
 ## 5. Decisions made with the user
 
-- **Where the theme shows (option A):** the top bar, panel title strips, plan-card headers, and primary buttons. Lists, forms, dialogs' bodies, the stage, and printouts stay white.
+- **Where the theme shows (option A):** the top bar, panel title strips, sketch-card headers, and primary buttons. Lists, forms, dialogs' bodies, the stage, and printouts stay white.
 - **Button rule:** white buttons on patterned bars; patterned primary buttons on white surfaces. 3 px black border, rounded corners, hard 3 px offset shadow, presses down on tap, minimum 44 px tall. Labels in the display font.
 - **Display font: Graduate** (varsity/college-jersey block).
 - **Wordmark ("bigger and heavier"):** "MATCH SKETCH" drawn as inline SVG text in Graduate at 30 px: a 9 px black outline with round joins (HTML text outlines grow spikes at sharp corners), white letters thickened by a 1.6 px white stroke, and a 5 px offset black block shadow. It has an accessible name.
@@ -119,8 +119,8 @@ Each theme sets `--theme-base`, `--theme-accent`, `--theme-tile` (a `url()`), an
 
 Some surfaces named in §5 don't exist yet; this work creates them:
 
-- **Home page:** a top bar with the full wordmark, a **Theme** button, and the page actions. Plans become **cards** with a patterned header (stage number/name) and a white body (canvas, dimensions); Plan 4 later adds thumbnails to the card bodies. The canvas library stays a white list.
-- **Editor:** one top bar, not two. It carries the wordmark at a smaller size (same treatment, about 20 px) as the link back to the plans list, the stage title in outlined type, and the tools. Later plans add tools to this bar; when it gets crowded, the wordmark drops to a compact form first.
+- **Home page:** a top bar with the full wordmark, a **Theme** button, and the page actions. Sketches become **cards** with a patterned header (stage number/name) and a white body (canvas, dimensions); Plan 4 later adds thumbnails to the card bodies. The canvas library stays a white list.
+- **Editor:** one top bar, not two. It carries the wordmark at a smaller size (same treatment, about 20 px) as the link back to the sketches list, the stage title in outlined type, and the tools. Later plans add tools to this bar; when it gets crowded, the wordmark drops to a compact form first.
 - **Side panels:** the symbol palette and the properties panel each get a patterned title strip ("Symbols", "Properties").
 - **Dialogs:** patterned header strip, white body.
 
@@ -162,7 +162,7 @@ An **About & credits** dialog (reachable from the home page and the theme picker
 
 ### 6.10 When this happens
 
-This is its own plan, **Plan 1b: Visual theme**, written after Plan 1 finishes (its Tasks 10–12 are built in the current CSS approach and migrated here). It runs before the scale-break spike and Plan 2, so every later plan is written in Tailwind from the start. The roadmap records it.
+This is its own plan, **Plan 1b: Visual theme**, written after Plan 1 finishes (its Tasks 10–12 are built in the current CSS approach and migrated here). It runs before the scale-break spike and Plan 2, so every later sketch is written in Tailwind from the start. The roadmap records it.
 
 ## 7. Pattern sources (as of 2026-11-21)
 

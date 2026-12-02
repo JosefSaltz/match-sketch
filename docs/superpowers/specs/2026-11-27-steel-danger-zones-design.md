@@ -5,9 +5,9 @@ Status: Approved 2026-11-27
 
 ## 1. What this is and why
 
-An on-screen overlay in the stage plan editor that draws the ricochet danger zones of the steel targets placed on the plan. Each zone is drawn exactly as a published source defines it, and each can be switched on or off.
+An on-screen overlay in the stage sketch editor that draws the ricochet danger zones of the steel targets placed on the sketch. Each zone is drawn exactly as a published source defines it, and each can be switched on or off.
 
-**Why:** the user's gun club has concerns, not backed by evidence, that the club's long-standing steel shooting is now dangerous and could send ricochets onto neighboring property. A board member's Google Earth sketch tried to answer this with straight lines of fire, which no published ricochet model uses. This overlay lets the club see the published zones laid over a real stage plan, and serves other Match Sketch users with real steel-safety questions.
+**Why:** the user's gun club has concerns, not backed by evidence, that the club's long-standing steel shooting is now dangerous and could send ricochets onto neighboring property. A board member's Google Earth sketch tried to answer this with straight lines of fire, which no published ricochet model uses. This overlay lets the club see the published zones laid over a real stage sketch, and serves other Match Sketch users with real steel-safety questions.
 
 **Honesty rule (user accepted, 2026-11-27):** draw each source as published, never tuned toward a reassuring answer. Label every shape with its source and with what it means. The Army danger-zone template is a 1-in-1,000,000 escape envelope (AR 385-63 ¶3-1b), not where rounds usually go. Berms and baffles are not modeled (spec §2 non-goal), so a drawn zone is the open-ground worst case.
 
@@ -15,7 +15,7 @@ An on-screen overlay in the stage plan editor that draws the ricochet danger zon
 
 **Goals**
 
-1. Draw splash rays off every steel target on the plan, per source.
+1. Draw splash rays off every steel target on the sketch, per source.
 2. Draw the caliber-specific ricochet fan (Army batwing template) from each shooting position through each steel target, with separate toggles for 9mm Luger and 5.56 NATO.
 3. Every drawn shape traces back to a document, paragraph and figure that the legend names.
 
@@ -24,7 +24,7 @@ An on-screen overlay in the stage plan editor that draws the ricochet danger zon
 - Site or neighborhood maps, aerial imagery, Google Earth (KML) export.
 - The vertical danger zone or any side view.
 - Minimum engagement distance rings.
-- Saving the toggles with the plan, printing the overlay, showing it in shared links.
+- Saving the toggles with the sketch, printing the overlay, showing it in shared links.
 - Berms, baffles, terrain, line-of-sight through walls.
 
 **Anti-goals**
@@ -41,7 +41,7 @@ All primary documents were read in full text; the figures were checked visually 
 | Toggle | Source | Geometry |
 |---|---|---|
 | **AR 385-63 splash** | AR 385-63/MCO 3570.1D, 23 May 2025, ¶2-17a(2), Fig. 2-5 (top view) | From the impact point, two rays at **20° off the plate face plane**, toward the shooter's side, one left and one right, each **50 yd (45.72 m)** long. The text says "up to 45 m"; the figure says 50 yd. Use the figure's 45.72 m, the larger of the two. |
-| **Pistol NZ splash** | Pistol New Zealand, *Steel Target Safe Use Guide 2025 V4*, 28 May 2025, §8 "What happens when a projectile hits Steel? The Splatter Pattern", p. 6, Fig. 1 | Fragments leave at **0–20° from the plate surface** in a full circle. In plan view that is the same left and right wedges. Reach: "at least 25-30 metres… you must assume that the side splatter can cause injury at any distance within the splatter zone". This is a **minimum, not a limit**: draw solid to 30 m, then dashed to the bay edge, labeled "≥ 25–30 m, no stated limit". |
+| **Pistol NZ splash** | Pistol New Zealand, *Steel Target Safe Use Guide 2025 V4*, 28 May 2025, §8 "What happens when a projectile hits Steel? The Splatter Pattern", p. 6, Fig. 1 | Fragments leave at **0–20° from the plate surface** in a full circle. In sketch view that is the same left and right wedges. Reach: "at least 25-30 metres… you must assume that the side splatter can cause injury at any distance within the splatter zone". This is a **minimum, not a limit**: draw solid to 30 m, then dashed to the bay edge, labeled "≥ 25–30 m, no stated limit". |
 
 Each splash zone is drawn as a filled wedge between the face line and the 20° ray, with the ray drawn as an arrow. AR 385-63 defines the angle relative to the plate face, not the line of fire (¶2-17a(2)), so the wedge follows the plate's orientation whatever the shooting position.
 
@@ -94,10 +94,10 @@ A plate faces straight uprange (its face normal points to −y) and turns with t
 
 ### 4.4 Drawing at bay scale
 
-- Geometry is computed in true feet (meters × 3.28084), in plan coordinates (x right, y downrange).
+- Geometry is computed in true feet (meters × 3.28084), in sketch coordinates (x right, y downrange).
 - Shapes are clipped to the bay rectangle.
 - **Where a line leaves the bay** (added at the user's request, 2026-11-27), it ends in an outward arrowhead at the bay edge. Its edge tag shows the published number, plus how far the line goes past the edge.
-  - **One unit per tag** (user request, 2026-11-27): yards, or meters with kilometers from 1,000 m. The choice is a per-device setting ("Distances" in the Danger zones panel, default yards) and is independent of the plan's ft/yd unit.
+  - **One unit per tag** (user request, 2026-11-27): yards, or meters with kilometers from 1,000 m. The choice is a per-device setting ("Distances" in the Danger zones panel, default yards) and is independent of the sketch's ft/yd unit.
     - In yards, published values are converted and rounded to whole yards.
     - In meters, published values show as the source gives them (45.72 m, 1.211 km).
   - The past-the-edge distance is derived and labeled "past bay": whole yards, or whole meters and 0.01 km. The "past bay" label, and the legend line saying these figures are computed, keep it separate from published values.
@@ -112,7 +112,7 @@ A plate faces straight uprange (its face normal points to −y) and turns with t
 ### 4.5 Toggles and legend
 
 - **Toggles:** a "Danger zones" control in the editor toolbar opens a small panel with four toggles: AR 385-63 splash, Pistol NZ splash, 9mm Luger fan, 5.56 NATO fan. Each layer has its own distinct stroke pattern, readable in grayscale.
-- **State:** editor view state only, all off by default. Not saved with the plan, not printed.
+- **State:** editor view state only, all off by default. Not saved with the sketch, not printed.
 - **Legend:** while any toggle is on, a legend card on the canvas lists each active layer, with a stroke sample, its citation, and its meaning in the source's own words:
   - **AR 385-63 splash:** "bullet splatter will angle off the target up to 20 degrees… and travel up to 45 m. The majority of all bullet fragments will exit the target within the 20-degree backsplash area" (¶2-17a(2)).
   - **Pistol NZ splash:** "splatter sideways at least 25-30 metres… you must assume that the side splatter can cause injury at any distance within the splatter zone" (Pistol New Zealand, Steel Target Safe Use Guide 2025 V4 (28 May 2025), §8 "What happens when a projectile hits Steel? The Splatter Pattern", p. 6, Fig. 1).
@@ -122,8 +122,8 @@ A plate faces straight uprange (its face normal points to −y) and turns with t
     - fans on: "Thin lines: dispersion area, 5° each side of the line of fire (AR 385-63 ¶5-1d, Fig. 5-3)."
     - fans on: "X = maximum range (Distance X, AR 385-63 Fig. 5-3); W = ricochet width beyond the dispersion edge; Y = farthest downrange point of a lateral ricochet (¶5-2b)." ¶5-2b defines W, Y, P and Q but not X; Fig. 5-3 draws Distance X for the small-arms batwing. (¶9-2d glosses it as "maximum range", but that paragraph is about fighting vehicles, so it is not cited.)
     - Pistol NZ on: "Dotted continuation: Pistol NZ gives no outer limit."
-    - any layer on: "“past bay” distances are computed by Match Sketch from this plan, not published."
-  - **Hints:** "No steel targets on the plan." while any layer is on and the plan has none; "Add a shooting position or shooting box to see the ricochet fan." while a fan is on and the plan has no firing point.
+    - any layer on: "“past bay” distances are computed by Match Sketch from this sketch, not published."
+  - **Hints:** "No steel targets on the sketch." while any layer is on and the sketch has none; "Add a shooting position or shooting box to see the ricochet fan." while a fan is on and the sketch has no firing point.
   - **Always:** "Berms and baffles are not modeled."
   - The card collapses from a Legend button in its header and scrolls when taller than the stage.
 - **Labels:** labels live in the legend. On the canvas the only text is the end tags (§4.4). Tags that leave the bay at the same point (the 9mm and 5.56 dispersion edges share a direction) share one arrowhead with their lines stacked, and each tag is anchored inward from its edge so it stays inside the bay.
@@ -131,7 +131,7 @@ A plate faces straight uprange (its face normal points to −y) and turns with t
 ## 5. Code shape
 
 - `src/lib/safety/sources.ts`: the source records and numbers above, with citations, as typed data.
-- `src/lib/safety/zones.ts`: pure functions that take a plan document plus the active toggles and return shapes (polygons, rays with end tags) in true feet. Clipping and depth mapping happen here or in a small helper, not in components.
+- `src/lib/safety/zones.ts`: pure functions that take a sketch document plus the active toggles and return shapes (polygons, rays with end tags) in true feet. Clipping and depth mapping happen here or in a small helper, not in components.
 - `src/lib/editor/components/DangerZoneLayer.svelte`: renders the shapes inside `EditorCanvas`.
 - The toolbar control and its legend card.
 - Catalog: the `steel` flag on the entries in §4.1.
@@ -145,7 +145,7 @@ A plate faces straight uprange (its face normal points to −y) and turns with t
   - Depth mapping through a scale break.
   - Selection filtering.
   - Catalog invariant: every steel-family target has the flag.
-- **Playwright:** toggles show and hide each layer; the legend lists the active sources; nothing is drawn when the plan has no steel targets.
+- **Playwright:** toggles show and hide each layer; the legend lists the active sources; nothing is drawn when the sketch has no steel targets.
 
 ## 7. Calls made by the designer (correctable)
 

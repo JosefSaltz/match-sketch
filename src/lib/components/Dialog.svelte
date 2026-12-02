@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
+	import Button from '#lib/ui/Button.svelte';
 
 	type Props = { title: string; onclose: () => void; children: Snippet };
 	let { title, onclose, children }: Props = $props();
@@ -27,10 +28,22 @@
 	}}
 >
 	<!-- A div, not a <header>: a header here would read as a second page banner. -->
-	<div class="bg-theme border-b-[3px] border-black px-4 py-3">
+	<div
+		class="bg-theme flex items-center justify-between gap-3 border-b-[3px] border-black px-4 py-2"
+	>
 		<h2 id={titleId} class="m-0 font-display text-lg tracking-wide uppercase text-outline-sm">
 			{title}
 		</h2>
+		<Button variant="icon" aria-label="Close" title="Close" onclick={onclose}>
+			<svg
+				class="size-6 fill-none stroke-current stroke-[2.5]"
+				viewBox="0 0 24 24"
+				stroke-linecap="round"
+				aria-hidden="true"
+			>
+				<path d="M6 6l12 12M18 6L6 18" />
+			</svg>
+		</Button>
 	</div>
 	<div class="grid gap-4 p-4">
 		{@render children()}

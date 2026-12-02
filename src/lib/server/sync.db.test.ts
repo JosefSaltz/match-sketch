@@ -309,7 +309,7 @@ describe('pullChanges', () => {
 		const p = plan();
 		// A write that holds the plans table until it commits, with a canvas and a plan in it.
 		const write = db.transaction(async (tx) => {
-			await tx.execute(sql`lock table public.plans in access exclusive mode`);
+			await tx.execute(sql`lock table public.sketches in access exclusive mode`);
 			await tx.insert(canvases).values({
 				id: c.id,
 				ownerId: owner,

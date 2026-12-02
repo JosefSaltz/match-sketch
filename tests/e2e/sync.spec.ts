@@ -118,7 +118,7 @@ test('a plan saved by a newer app asks for a reload', async ({ page, account }) 
 	await synced(page);
 	const owner = await accountId(account.email);
 	await withSql(
-		(sql) => sql`insert into public.plans
+		(sql) => sql`insert into public.sketches
 			(id, owner_id, version, updated_at, width_ft, depth_ft, unit, schema_version, document)
 			values (${crypto.randomUUID()}, ${owner}, 1, now(), 90, 60, 'yd', 3,
 				${sql.json({ ...emptyPlanDocument(), future: true })})`

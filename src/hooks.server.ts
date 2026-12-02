@@ -20,6 +20,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 		// createServerClient's generics default to `any`; the app uses the untyped schema.
 	}) as SupabaseClient;
+	// Creating the client starts a session load that nothing waits for, and it refreshes an
+	// expired access token over the network. Its new cookies must be written before the
+	// response exists: a late `cookies.set` throws outside any request and crashes the server.
+	// This settles it; it doesn't authenticate anyone (that is still `getClaims()`).
+	await event.locals.supabase.auth.getSession();
 	return resolve(event, {
 		filterSerializedResponseHeaders: (name) =>
 			name === 'content-range' || name === 'x-supabase-api-version'

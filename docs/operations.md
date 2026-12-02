@@ -86,16 +86,37 @@ The app deploys as one Docker image built from `Dockerfile`, through `docker-com
    - The rest are runtime variables.
    - Set `ORIGIN` to the same public URL as the domain, without the `:3000`.
 4. **Health:** the compose health check calls `GET /health` (`ok`). Coolify takes an unhealthy container out of routing.
-5. **Deploy.** Pushing to the connected branch redeploys if auto-deploy is on.
+5. **Deploy:** CI starts deploys (see [CI and deploys](#ci-and-deploys)). Keep Coolify's own auto-deploy off, so a deploy never starts before its migrations are applied.
 
 Run `node scripts/local-env.ts docker compose build` to check the image locally.
+
+## CI and deploys
+
+`.github/workflows/ci.yml` runs on every PR and every push to `main`:
+
+1. **Checks:** type check, lint and unit tests. The database and e2e suites need the local Supabase stack, so run them yourself before merging (`pnpm test:db`, `pnpm test:e2e`).
+2. **Deploy (pushes to `main` only, after the checks pass):** `supabase db push` applies new migrations to the hosted project, then a call to Coolify's deploy webhook builds and starts the new app. Runs on `main` queue up rather than overlap.
+
+There is a short gap between the migration and the new app starting. A migration that the running app can't work with (a rename, a dropped column) breaks it for that long; the migration's rollout note below says so.
+
+Setup, in the repository's settings on GitHub (Environments → `production`):
+
+| Name                     | Kind     | Value                                                                                                                |
+| ------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| `SUPABASE_PROJECT_REF`   | variable | `zmuadxeutafbnnfopqqx`                                                                                               |
+| `SUPABASE_ACCESS_TOKEN`  | secret   | A Supabase personal access token (dashboard → Account → Access Tokens) that can write the project's database.        |
+| `SUPABASE_DB_PASSWORD`   | secret   | The project's database password.                                                                                     |
+| `COOLIFY_DEPLOY_WEBHOOK` | secret   | The app's deploy webhook URL (Coolify → the app → Webhooks), e.g. `https://<coolify>/api/v1/deploy?uuid=<app uuid>`. |
+| `COOLIFY_TOKEN`          | secret   | A Coolify API token with the deploy permission.                                                                      |
+
+Add required reviewers to the `production` environment if a merge shouldn't deploy until someone approves it.
 
 ## Hosted rollout (Supabase project `zmuadxeutafbnnfopqqx`)
 
 These steps change the hosted project, so the operator runs them (or approves each one).
 
 1. **Migrations:**
-   - Run `supabase link --project-ref zmuadxeutafbnnfopqqx`, then `supabase db push --remote`. CLI v3 asks before it changes a hosted project; pass `--yes` only when you mean it.
+   - CI applies them on every merge to `main` (see [CI and deploys](#ci-and-deploys)). By hand, for the first setup or to recover from a failed run: run `supabase link --project-ref zmuadxeutafbnnfopqqx`, then `supabase db push --remote`. CLI v3 asks before it changes a hosted project; pass `--yes` only when you mean it.
    - Check the result with the Supabase MCP: `list_tables` shows `public.profiles` and `public.share_tokens` with RLS on, and `get_advisors` (security) shows nothing new.
    - **Plan 7 (share links, schema version 2):** `share_links`, `share_tokens` and `share_tokens_grants` add the share columns and the server-only token table. Plans saved before keep `schema_version` 1 in the database and are upgraded as they are read; an app tab still open from before the deploy can still push, and asks the user to reload once it meets a version 2 plan.
 2. **Auth settings** (dashboard → Authentication):

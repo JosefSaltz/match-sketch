@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDb, type MatchSketchDB } from '../store/db';
-import { createPlan } from '../store/plans';
+import { createSketch } from '../store/sketches';
 import type { Transport } from './engine';
 import { createLoop, initialSyncState, type SyncState, type Timers } from './loop';
 
@@ -79,9 +79,9 @@ describe('the sync loop', () => {
 		await vi.waitFor(() => expect(calls.pull).toBe(1));
 		await vi.waitFor(() => expect(state.syncing).toBe(false));
 
-		await createPlan(db, { canvas: bay, sourceCanvasId: null });
+		await createSketch(db, { canvas: bay, sourceCanvasId: null });
 		advance(1000);
-		await createPlan(db, { canvas: bay, sourceCanvasId: null });
+		await createSketch(db, { canvas: bay, sourceCanvasId: null });
 		advance(1999);
 		expect(calls.pull).toBe(1);
 		advance(1);
@@ -98,7 +98,7 @@ describe('the sync loop', () => {
 		await vi.waitFor(() => expect(calls.pull).toBe(1));
 		await vi.waitFor(() => expect(state.syncing).toBe(false));
 		expect(state.pending).toBe(0);
-		await createPlan(db, { canvas: bay, sourceCanvasId: null });
+		await createSketch(db, { canvas: bay, sourceCanvasId: null });
 		expect(state.pending).toBeGreaterThan(0);
 		loop.stop();
 	});
@@ -136,7 +136,7 @@ describe('the sync loop', () => {
 		await vi.waitFor(() => expect(calls.pull).toBe(1));
 		await vi.waitFor(() => expect(state.syncing).toBe(false));
 		loop.stop();
-		await createPlan(db, { canvas: bay, sourceCanvasId: null });
+		await createSketch(db, { canvas: bay, sourceCanvasId: null });
 		advance(60_000);
 		win.dispatchEvent(new Event('online'));
 		await new Promise((r) => setTimeout(r, 50));

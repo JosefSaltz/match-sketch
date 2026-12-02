@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { printInput, stageLink } from '#lib/print/input.js';
-	import { layoutPlan, numberPages } from '#lib/print/layout.js';
+	import { layoutSketch, numberPages } from '#lib/print/layout.js';
 	import { measureText } from '#lib/print/measure.js';
 	import { downloadPdf } from '#lib/print/pdf.js';
 	import { pdfFileName } from '#lib/print/pdf-text.js';
@@ -19,15 +19,15 @@
 	const pages = $derived.by(() => {
 		const match = data.match;
 		if (!match) return [];
-		const ctx = { name: match.name, date: match.date, order: data.plans.map((p) => p.id) };
-		const perStage = data.plans.map((plan) => ({
-			plan,
-			pages: layoutPlan(
+		const ctx = { name: match.name, date: match.date, order: data.sketches.map((p) => p.id) };
+		const perStage = data.sketches.map((sketch) => ({
+			sketch,
+			pages: layoutSketch(
 				printInput(
-					plan,
+					sketch,
 					ctx,
 					{ orientation: 'portrait', mode: 'fit' },
-					stageLink(location.origin, plan, match)
+					stageLink(location.origin, sketch, match)
 				),
 				measureText
 			)
@@ -37,7 +37,7 @@
 		return perStage.flatMap((s) => {
 			const numbered = numberPages(s.pages, offset, total);
 			offset += s.pages.length;
-			return numbered.map((page) => ({ page, plan: s.plan }));
+			return numbered.map((page) => ({ page, sketch: s.sketch }));
 		});
 	});
 
@@ -102,7 +102,7 @@
 			<main class="flex flex-col items-center gap-6 px-4 pb-10 print:block print:p-0">
 				{#each pages as p, i (i)}
 					<div class="page shadow-[0_2px_12px_rgb(0_0_0/0.18)] print:shadow-none">
-						<PrintPage page={p.page} plan={p.plan} />
+						<PrintPage page={p.page} sketch={p.sketch} />
 					</div>
 				{/each}
 			</main>

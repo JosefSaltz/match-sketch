@@ -11,15 +11,15 @@
 	import { moveItem, reorderIndex } from '#lib/matches/reorder.js';
 	import { getDb } from '#lib/store/index.js';
 	import {
-		assignPlan,
+		assignSketch,
 		listMatches,
-		listMatchPlans,
-		reorderMatchPlans,
-		unassignedPlans,
+		listMatchSketches,
+		reorderMatchSketches,
+		unassignedSketches,
 		updateMatch
 	} from '#lib/store/matches.js';
-	import { deletePlan, duplicatePlan, listPlans } from '#lib/store/plans.js';
-	import { effectiveStageNumber, planTitle, type PlanRecord } from '#lib/store/records.js';
+	import { deleteSketch, duplicateSketch, listSketches } from '#lib/store/sketches.js';
+	import { effectiveStageNumber, sketchTitle, type SketchRecord } from '#lib/store/records.js';
 	import { syncState } from '#lib/sync/loop.svelte.js';
 	import ThemePicker from '#lib/theme/ThemePicker.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -33,24 +33,24 @@
 
 	// Local copies that follow the loaded data and are updated after each change.
 	let match = $derived(data.match);
-	let plans = $derived(data.plans);
+	let sketches = $derived(data.sketches);
 
 	let pickingTheme = $state(false);
 	let adding = $state(false);
 	let sharing = $state(false);
-	let unassigned = $state<PlanRecord[]>([]);
+	let unassigned = $state<SketchRecord[]>([]);
 
-	const order = $derived(plans.map((p) => p.id));
-	const stageNumber = (p: PlanRecord) => effectiveStageNumber(p, order);
+	const order = $derived(sketches.map((p) => p.id));
+	const stageNumber = (p: SketchRecord) => effectiveStageNumber(p, order);
 
-	/** Plans that can join this match: in no live match (see unassignedPlans). */
-	async function loadUnassigned(): Promise<PlanRecord[]> {
-		return unassignedPlans(await listPlans(getDb()), await listMatches(getDb()));
+	/** Sketches that can join this match: in no live match (see unassignedSketches). */
+	async function loadUnassigned(): Promise<SketchRecord[]> {
+		return unassignedSketches(await listSketches(getDb()), await listMatches(getDb()));
 	}
 
 	async function refresh() {
 		if (!match) return;
-		plans = await listMatchPlans(getDb(), match.id);
+		sketches = await listMatchSketches(getDb(), match.id);
 		if (adding) unassigned = await loadUnassigned();
 	}
 
@@ -93,12 +93,12 @@
 	/** Order saves in flight; the list is `aria-busy` until they land. */
 	let savingOrder = $state(0);
 
-	async function saveOrder(next: PlanRecord[]) {
+	async function saveOrder(next: SketchRecord[]) {
 		if (!match) return;
-		plans = next;
+		sketches = next;
 		savingOrder++;
 		try {
-			await reorderMatchPlans(
+			await reorderMatchSketches(
 				getDb(),
 				match.id,
 				next.map((p) => p.id)
@@ -113,29 +113,29 @@
 		adding = true;
 	}
 
-	async function add(plan: PlanRecord) {
+	async function add(sketch: SketchRecord) {
 		if (!match) return;
-		await assignPlan(getDb(), plan.id, match.id);
+		await assignSketch(getDb(), sketch.id, match.id);
 		await refresh();
 	}
 
-	let deleting = $state<{ plan: PlanRecord; title: string } | null>(null);
+	let deleting = $state<{ sketch: SketchRecord; title: string } | null>(null);
 
 	/** The copy joins this match as its last stage. */
-	async function duplicate(plan: PlanRecord) {
-		await duplicatePlan(getDb(), plan.id);
+	async function duplicate(sketch: SketchRecord) {
+		await duplicateSketch(getDb(), sketch.id);
 		await refresh();
 	}
 
 	async function confirmDelete() {
 		if (!deleting) return;
-		await deletePlan(getDb(), deleting.plan.id);
+		await deleteSketch(getDb(), deleting.sketch.id);
 		deleting = null;
 		await refresh();
 	}
 
-	async function remove(plan: PlanRecord) {
-		await assignPlan(getDb(), plan.id, null);
+	async function remove(sketch: SketchRecord) {
+		await assignSketch(getDb(), sketch.id, null);
 		await refresh();
 	}
 
@@ -146,14 +146,14 @@
 	 */
 	let drag: { id: string; pointerId: number; moved: boolean } | null = null;
 
-	function onHandleDown(e: PointerEvent, plan: PlanRecord) {
+	function onHandleDown(e: PointerEvent, sketch: SketchRecord) {
 		if (e.pointerType === 'mouse' && e.button !== 0) return;
-		drag = { id: plan.id, pointerId: e.pointerId, moved: false };
+		drag = { id: sketch.id, pointerId: e.pointerId, moved: false };
 	}
 
 	function onHandleMove(e: PointerEvent) {
 		if (!drag || drag.pointerId !== e.pointerId) return;
-		const from = plans.findIndex((p) => p.id === drag!.id);
+		const from = sketches.findIndex((p) => p.id === drag!.id);
 		const rows = [...document.querySelectorAll<HTMLElement>('[data-stage-row]')];
 		const mids = rows
 			.filter((r) => r.dataset.stageRow !== drag!.id)
@@ -163,7 +163,7 @@
 			});
 		const to = reorderIndex(mids, e.clientY);
 		if (from >= 0 && to !== from) {
-			plans = moveItem(plans, from, to);
+			sketches = moveItem(sketches, from, to);
 			drag.moved = true;
 		}
 	}
@@ -172,7 +172,7 @@
 		if (!drag || drag.pointerId !== e.pointerId) return;
 		const moved = drag.moved;
 		drag = null;
-		if (moved) await saveOrder(plans);
+		if (moved) await saveOrder(sketches);
 	}
 </script>
 
@@ -235,15 +235,15 @@
 					<Button href={resolve('/(app)/matches/[id]/print', { id: m.id })}>Print match</Button>
 					<Button onclick={() => (sharing = true)}>Share</Button>
 				</div>
-				{#if plans.length}
+				{#if sketches.length}
 					<ol
 						aria-busy={savingOrder > 0}
 						class="m-0 list-none divide-y-2 divide-border overflow-hidden rounded-xl border-[3px] border-black bg-white p-0 shadow-[3px_3px_0_#000]"
 					>
-						{#each plans as plan, i (plan.id)}
-							{@const n = stageNumber(plan)}
+						{#each sketches as sketch, i (sketch.id)}
+							{@const n = stageNumber(sketch)}
 							<li
-								data-stage-row={plan.id}
+								data-stage-row={sketch.id}
 								class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2"
 							>
 								<button
@@ -251,18 +251,18 @@
 									class="focus-ring inline-flex min-h-11 w-11 cursor-grab touch-none items-center justify-center rounded-lg text-xl text-muted select-none hover:bg-surface"
 									aria-label="Reorder stage {i + 1}"
 									title="Drag to reorder"
-									onpointerdown={(e) => onHandleDown(e, plan)}
+									onpointerdown={(e) => onHandleDown(e, sketch)}
 								>
 									⠿
 								</button>
-								<Thumbnail {plan} title={planTitle(plan, n)} width={64} height={48} />
+								<Thumbnail {sketch} title={sketchTitle(sketch, n)} width={64} height={48} />
 								<span class="mr-auto grid min-w-0">
-									<span class="truncate font-semibold">{planTitle(plan, n)}</span>
+									<span class="truncate font-semibold">{sketchTitle(sketch, n)}</span>
 									<span class="text-sm text-muted">
-										{formatDimensions(plan.widthFt, plan.depthFt, plan.unit)}
+										{formatDimensions(sketch.widthFt, sketch.depthFt, sketch.unit)}
 									</span>
 								</span>
-								<Button variant="primary" href={resolve('/(app)/sketches/[id]', { id: plan.id })}>
+								<Button variant="primary" href={resolve('/(app)/sketches/[id]', { id: sketch.id })}>
 									Open
 								</Button>
 								<Button
@@ -270,7 +270,7 @@
 									aria-label="Move stage {i + 1} up"
 									title="Move up"
 									disabled={i === 0}
-									onclick={() => saveOrder(moveItem(plans, i, i - 1))}
+									onclick={() => saveOrder(moveItem(sketches, i, i - 1))}
 								>
 									↑
 								</Button>
@@ -278,16 +278,16 @@
 									variant="icon"
 									aria-label="Move stage {i + 1} down"
 									title="Move down"
-									disabled={i === plans.length - 1}
-									onclick={() => saveOrder(moveItem(plans, i, i + 1))}
+									disabled={i === sketches.length - 1}
+									onclick={() => saveOrder(moveItem(sketches, i, i + 1))}
 								>
 									↓
 								</Button>
-								<Button onclick={() => duplicate(plan)}>Duplicate</Button>
-								<Button onclick={() => remove(plan)}>Remove</Button>
+								<Button onclick={() => duplicate(sketch)}>Duplicate</Button>
+								<Button onclick={() => remove(sketch)}>Remove</Button>
 								<Button
 									variant="danger"
-									onclick={() => (deleting = { plan, title: planTitle(plan, n) })}
+									onclick={() => (deleting = { sketch, title: sketchTitle(sketch, n) })}
 								>
 									Delete
 								</Button>
@@ -312,15 +312,15 @@
 		<div class="grid gap-4">
 			{#if unassigned.length}
 				<ul class="m-0 grid list-none gap-2 p-0">
-					{#each unassigned as plan (plan.id)}
+					{#each unassigned as sketch (sketch.id)}
 						<li class="flex items-center gap-3">
 							<span class="mr-auto grid min-w-0">
-								<span class="truncate font-semibold">{planTitle(plan)}</span>
+								<span class="truncate font-semibold">{sketchTitle(sketch)}</span>
 								<span class="text-sm text-muted">
-									{formatDimensions(plan.widthFt, plan.depthFt, plan.unit)}
+									{formatDimensions(sketch.widthFt, sketch.depthFt, sketch.unit)}
 								</span>
 							</span>
-							<Button onclick={() => add(plan)}>Add</Button>
+							<Button onclick={() => add(sketch)}>Add</Button>
 						</li>
 					{/each}
 				</ul>

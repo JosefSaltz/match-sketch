@@ -1,27 +1,27 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { emptyPlanDocument } from '../model/plan';
+import { emptySketchDocument } from '../model/sketch';
 import { createDb, type MatchSketchDB } from './db';
 import {
-	assignPlan,
+	assignSketch,
 	createMatch,
 	deleteMatch,
 	getMatch,
 	listMatches,
-	listMatchPlans,
-	reorderMatchPlans,
-	unassignedPlans,
+	listMatchSketches,
+	reorderMatchSketches,
+	unassignedSketches,
 	updateMatch
 } from './matches';
 import {
-	createPlan,
-	deletePlan,
-	duplicatePlan,
-	getPlan,
-	listPlans,
-	savePlanDocument
-} from './plans';
-import { effectiveStageNumber, MatchInputSchema, planTitle, type PlanRecord } from './records';
+	createSketch,
+	deleteSketch,
+	duplicateSketch,
+	getSketch,
+	listSketches,
+	saveSketchDocument
+} from './sketches';
+import { effectiveStageNumber, MatchInputSchema, sketchTitle, type SketchRecord } from './records';
 
 let db: MatchSketchDB;
 beforeEach(() => {
@@ -29,17 +29,17 @@ beforeEach(() => {
 });
 
 const bay = { name: 'Bay A', widthFt: 150, depthFt: 75, unit: 'yd' as const };
-const plan = (matchId: string | null = null) =>
-	createPlan(db, { canvas: bay, sourceCanvasId: null, matchId });
-const ids = (plans: PlanRecord[]) => plans.map((p) => p.id);
+const sketch = (matchId: string | null = null) =>
+	createSketch(db, { canvas: bay, sourceCanvasId: null, matchId });
+const ids = (sketches: SketchRecord[]) => sketches.map((p) => p.id);
 
-function withNumber(p: PlanRecord, stageNumber: string): PlanRecord {
+function withNumber(p: SketchRecord, stageNumber: string): SketchRecord {
 	return { ...p, document: { ...p.document, brief: { ...p.document.brief, stageNumber } } };
 }
 
 describe('stage numbers', () => {
 	it('follow the match order unless typed', async () => {
-		const [a, b, c] = [await plan(), await plan(), await plan()];
+		const [a, b, c] = [await sketch(), await sketch(), await sketch()];
 		const order = [a.id, b.id, c.id];
 		expect(effectiveStageNumber(b, order)).toBe('2');
 		expect(effectiveStageNumber(withNumber(b, ' 7 '), order)).toBe('7');
@@ -47,14 +47,14 @@ describe('stage numbers', () => {
 		expect(effectiveStageNumber(b, [a.id])).toBe('');
 	});
 
-	it('planTitle uses the number it is given', async () => {
-		const p = await plan();
+	it('sketchTitle uses the number it is given', async () => {
+		const p = await sketch();
 		const named = {
 			...p,
 			document: { ...p.document, brief: { ...p.document.brief, stageName: 'Bunker' } }
 		};
-		expect(planTitle(named, '2')).toBe('Stage 2 — Bunker');
-		expect(planTitle(named)).toBe('Bunker');
+		expect(sketchTitle(named, '2')).toBe('Stage 2 — Bunker');
+		expect(sketchTitle(named)).toBe('Bunker');
 	});
 });
 
@@ -82,62 +82,62 @@ describe('match repository', () => {
 
 	it('assigning appends; reordering renumbers', async () => {
 		const m = await createMatch(db, { name: 'M', date: '' });
-		const [a, b, c] = [await plan(), await plan(), await plan()];
-		for (const p of [a, b, c]) await assignPlan(db, p.id, m.id);
-		expect(ids(await listMatchPlans(db, m.id))).toEqual([a.id, b.id, c.id]);
-		await reorderMatchPlans(db, m.id, [c.id, a.id, b.id]);
-		expect(ids(await listMatchPlans(db, m.id))).toEqual([c.id, a.id, b.id]);
-		await assignPlan(db, a.id, null);
-		expect(await getPlan(db, a.id)).toMatchObject({ matchId: null, stageOrder: null, dirty: 1 });
-		expect(ids(await listMatchPlans(db, m.id))).toEqual([c.id, b.id]);
+		const [a, b, c] = [await sketch(), await sketch(), await sketch()];
+		for (const p of [a, b, c]) await assignSketch(db, p.id, m.id);
+		expect(ids(await listMatchSketches(db, m.id))).toEqual([a.id, b.id, c.id]);
+		await reorderMatchSketches(db, m.id, [c.id, a.id, b.id]);
+		expect(ids(await listMatchSketches(db, m.id))).toEqual([c.id, a.id, b.id]);
+		await assignSketch(db, a.id, null);
+		expect(await getSketch(db, a.id)).toMatchObject({ matchId: null, stageOrder: null, dirty: 1 });
+		expect(ids(await listMatchSketches(db, m.id))).toEqual([c.id, b.id]);
 	});
 
-	it('a new plan created in a match is its last stage', async () => {
+	it('a new sketch created in a match is its last stage', async () => {
 		const m = await createMatch(db, { name: 'M', date: '' });
-		const a = await plan(m.id);
-		const b = await plan(m.id);
-		expect(ids(await listMatchPlans(db, m.id))).toEqual([a.id, b.id]);
+		const a = await sketch(m.id);
+		const b = await sketch(m.id);
+		expect(ids(await listMatchSketches(db, m.id))).toEqual([a.id, b.id]);
 	});
 
-	it('deleting a plan closes the gap in the match', async () => {
+	it('deleting a sketch closes the gap in the match', async () => {
 		// Review Focus #3
 		const m = await createMatch(db, { name: 'M', date: '' });
-		const [a, b, c] = [await plan(m.id), await plan(m.id), await plan(m.id)];
-		await deletePlan(db, b.id);
-		const order = ids(await listMatchPlans(db, m.id));
+		const [a, b, c] = [await sketch(m.id), await sketch(m.id), await sketch(m.id)];
+		await deleteSketch(db, b.id);
+		const order = ids(await listMatchSketches(db, m.id));
 		expect(order).toEqual([a.id, c.id]);
 		expect(effectiveStageNumber(c, order)).toBe('2');
 	});
 
-	it('deleting a match unassigns its plans and keeps them', async () => {
+	it('deleting a match unassigns its sketches and keeps them', async () => {
 		const m = await createMatch(db, { name: 'M', date: '' });
-		const p = await plan(m.id);
+		const p = await sketch(m.id);
 		await deleteMatch(db, m.id);
-		expect(await getPlan(db, p.id)).toMatchObject({ matchId: null, stageOrder: null, dirty: 1 });
+		expect(await getSketch(db, p.id)).toMatchObject({ matchId: null, stageOrder: null, dirty: 1 });
 		expect(await listMatches(db)).toEqual([]);
 		expect(await getMatch(db, m.id)).toBeUndefined();
 	});
 
-	it('duplicating a plan in a match appends the copy', async () => {
+	it('duplicating a sketch in a match appends the copy', async () => {
 		const m = await createMatch(db, { name: 'M', date: '' });
-		const a = await plan(m.id);
-		const b = await plan(m.id);
-		await savePlanDocument(db, a.id, emptyPlanDocument());
-		const copy = await duplicatePlan(db, a.id);
-		expect(ids(await listMatchPlans(db, m.id))).toEqual([a.id, b.id, copy.id]);
+		const a = await sketch(m.id);
+		const b = await sketch(m.id);
+		await saveSketchDocument(db, a.id, emptySketchDocument());
+		const copy = await duplicateSketch(db, a.id);
+		expect(ids(await listMatchSketches(db, m.id))).toEqual([a.id, b.id, copy.id]);
 	});
 });
 
-describe('unassignedPlans', () => {
-	it('treats a plan whose match was deleted (on another device) as unassigned', async () => {
+describe('unassignedSketches', () => {
+	it('treats a sketch whose match was deleted (on another device) as unassigned', async () => {
 		const bay = { name: 'Bay', widthFt: 90, depthFt: 60, unit: 'yd' as const };
 		const live = await createMatch(db, { name: 'Live', date: '' });
-		const inLive = await createPlan(db, { canvas: bay, sourceCanvasId: null, matchId: live.id });
-		const loose = await createPlan(db, { canvas: bay, sourceCanvasId: null });
-		const orphan = await createPlan(db, { canvas: bay, sourceCanvasId: null });
+		const inLive = await createSketch(db, { canvas: bay, sourceCanvasId: null, matchId: live.id });
+		const loose = await createSketch(db, { canvas: bay, sourceCanvasId: null });
+		const orphan = await createSketch(db, { canvas: bay, sourceCanvasId: null });
 		await db.sketches.update(orphan.id, { matchId: crypto.randomUUID(), stageOrder: 0 });
-		const plans = await listPlans(db);
-		const ids = unassignedPlans(plans, await listMatches(db)).map((p) => p.id);
+		const sketches = await listSketches(db);
+		const ids = unassignedSketches(sketches, await listMatches(db)).map((p) => p.id);
 		expect(ids.sort()).toEqual([loose.id, orphan.id].sort());
 		expect(ids).not.toContain(inLive.id);
 	});

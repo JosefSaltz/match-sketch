@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import { emptyPlanDocument } from '../model/plan';
+import { emptySketchDocument } from '../model/sketch';
 import { createDatabase } from './db/client';
-import { canvases, plans } from './db/schema';
+import { canvases, sketches } from './db/schema';
 import {
 	testAdminClient,
 	testDatabaseUrl,
@@ -28,7 +28,7 @@ async function createUser(): Promise<{ id: string; email: string }> {
 	return { id: data.user.id, email };
 }
 
-function planRow(ownerId: string) {
+function sketchRow(ownerId: string) {
 	return {
 		id: crypto.randomUUID(),
 		ownerId,
@@ -42,7 +42,7 @@ function planRow(ownerId: string) {
 		depthFt: 60,
 		unit: 'yd' as const,
 		schemaVersion: 2,
-		document: emptyPlanDocument()
+		document: emptySketchDocument()
 	};
 }
 
@@ -57,8 +57,8 @@ afterAll(async () => {
 describe('synced tables', () => {
 	it('stamps a rising change_seq on insert and on update', async () => {
 		const user = await createUser();
-		const row = planRow(user.id);
-		const [inserted] = await db.insert(plans).values(row).returning();
+		const row = sketchRow(user.id);
+		const [inserted] = await db.insert(sketches).values(row).returning();
 		const [canvas] = await db
 			.insert(canvases)
 			.values({
@@ -75,25 +75,25 @@ describe('synced tables', () => {
 			.returning();
 		expect(canvas.changeSeq).toBeGreaterThan(inserted.changeSeq);
 		const [updated] = await db
-			.update(plans)
+			.update(sketches)
 			.set({ version: 2 })
-			.where(eq(plans.id, row.id))
+			.where(eq(sketches.id, row.id))
 			.returning();
 		expect(updated.changeSeq).toBeGreaterThan(canvas.changeSeq);
 	});
 
 	it("deletes a user's records with the user", async () => {
 		const user = await createUser();
-		const row = planRow(user.id);
-		await db.insert(plans).values(row);
+		const row = sketchRow(user.id);
+		await db.insert(sketches).values(row);
 		await admin.auth.admin.deleteUser(user.id);
 		created.splice(created.indexOf(user.id), 1);
-		expect(await db.select().from(plans).where(eq(plans.id, row.id))).toEqual([]);
+		expect(await db.select().from(sketches).where(eq(sketches.id, row.id))).toEqual([]);
 	});
 
 	it('keeps the tables out of the Data API', async () => {
 		const user = await createUser();
-		await db.insert(plans).values(planRow(user.id));
+		await db.insert(sketches).values(sketchRow(user.id));
 		const client = testPublicClient();
 		await client.auth.signInWithPassword({ email: user.email, password: PASSWORD });
 		for (const table of ['sketches', 'canvases', 'matches']) {

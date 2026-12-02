@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getEntry } from '../catalog';
-import { emptyPlanDocument, type PlanDocument } from '../model/plan';
+import { emptySketchDocument, type SketchDocument } from '../model/sketch';
 import { applyDraft } from './apply';
 import { draftBrief, DraftRequestSchema, type DraftPlacement } from './contract';
 import { minSpacingFt } from './spacing';
@@ -93,7 +93,7 @@ describe('minSpacingFt', () => {
 
 describe('applyDraft', () => {
 	it('replaces the objects, drops lines tied to them, and keeps text labels', () => {
-		const doc: PlanDocument = emptyPlanDocument();
+		const doc: SketchDocument = emptySketchDocument();
 		const old = crypto.randomUUID();
 		doc.objects = [{ id: old, symbolId: 'barrel', x: 1, y: 1, rotation: 0, z: 0 }];
 		doc.annotations = [
@@ -122,9 +122,9 @@ describe('applyDraft', () => {
 
 describe('DraftRequestSchema', () => {
 	const request = () => ({
-		planId: crypto.randomUUID(),
+		sketchId: crypto.randomUUID(),
 		description: 'Engage the steel from SA-1.',
-		brief: draftBrief(emptyPlanDocument().brief),
+		brief: draftBrief(emptySketchDocument().brief),
 		canvas: { widthFt: 60, depthFt: 90, unit: 'yd' as const },
 		symbolSize: 'medium' as const
 	});

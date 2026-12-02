@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPlanDocument, type PlanObject } from '../model/plan';
+import { emptySketchDocument, type SketchObject } from '../model/sketch';
 import { targetsTally, targetsText } from './tally';
 
 let z = 0;
-function obj(symbolId: string, extra: Partial<PlanObject> = {}): PlanObject {
+function obj(symbolId: string, extra: Partial<SketchObject> = {}): SketchObject {
 	return { id: crypto.randomUUID(), symbolId, x: 1, y: 1, rotation: 0, z: z++, ...extra };
 }
 
@@ -51,7 +51,7 @@ describe('targetsTally with the full set', () => {
 
 describe('targetsText', () => {
 	it('an override wins over the tally', () => {
-		const doc = emptyPlanDocument();
+		const doc = emptySketchDocument();
 		const withOverride = {
 			...doc,
 			objects: [obj('paper')],
@@ -61,6 +61,8 @@ describe('targetsText', () => {
 	});
 
 	it('falls back to the tally without an override', () => {
-		expect(targetsText({ ...emptyPlanDocument(), objects: [obj('paper')] })).toBe('1 paper target');
+		expect(targetsText({ ...emptySketchDocument(), objects: [obj('paper')] })).toBe(
+			'1 paper target'
+		);
 	});
 });

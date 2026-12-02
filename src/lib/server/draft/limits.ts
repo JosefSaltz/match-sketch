@@ -63,12 +63,12 @@ export type Reservation =
  */
 export async function reserveDraft(
 	db: Database,
-	options: { ownerId: string; planId: string; request: unknown; cap: number; ceilingUsd: number }
+	options: { ownerId: string; sketchId: string; request: unknown; cap: number; ceilingUsd: number }
 ): Promise<Reservation> {
-	const { ownerId, planId, request, cap, ceilingUsd } = options;
+	const { ownerId, sketchId, request, cap, ceilingUsd } = options;
 	const refused = (status: 'capped' | 'paused') => ({
 		ownerId,
-		planId,
+		sketchId,
 		model: 'none',
 		status,
 		inputTokens: 0,
@@ -106,7 +106,7 @@ export async function reserveDraft(
 			.insert(aiDrafts)
 			.values({
 				ownerId,
-				planId,
+				sketchId,
 				model: 'pending',
 				status: 'pending',
 				inputTokens: 0,

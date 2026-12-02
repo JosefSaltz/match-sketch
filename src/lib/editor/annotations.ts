@@ -1,26 +1,26 @@
 import { snapPoint } from '../geometry/snap';
 import type { CanvasSize, Point } from '../geometry/types';
-import type { Anchor, Annotation, LinkAnnotation, PlanDocument } from '../model/plan';
+import type { Anchor, Annotation, LinkAnnotation, SketchDocument } from '../model/sketch';
 import { clampInside } from './ops';
 
 const MAX_TEXT = 200;
 
 /** Where an anchor sits now; `null` when its object is not in the document. */
-export function resolveAnchor(doc: PlanDocument, anchor: Anchor): Point | null {
+export function resolveAnchor(doc: SketchDocument, anchor: Anchor): Point | null {
 	if (anchor.kind === 'point') return { x: anchor.x, y: anchor.y };
 	const o = doc.objects.find((obj) => obj.id === anchor.objectId);
 	return o ? { x: o.x, y: o.y } : null;
 }
 
 /** True length of an arrow or measure line in feet; `null` if an end doesn't resolve. */
-export function measureFt(doc: PlanDocument, a: LinkAnnotation): number | null {
+export function measureFt(doc: SketchDocument, a: LinkAnnotation): number | null {
 	const from = resolveAnchor(doc, a.from);
 	const to = resolveAnchor(doc, a.to);
 	return from && to ? Math.hypot(to.x - from.x, to.y - from.y) : null;
 }
 
 /** Position of an object, a text label, or the start of a line, by id. */
-export function itemPosition(doc: PlanDocument, id: string): Point | null {
+export function itemPosition(doc: SketchDocument, id: string): Point | null {
 	const o = doc.objects.find((obj) => obj.id === id);
 	if (o) return { x: o.x, y: o.y };
 	const a = doc.annotations.find((ann) => ann.id === id);
@@ -30,7 +30,7 @@ export function itemPosition(doc: PlanDocument, id: string): Point | null {
 
 /** The anchor for a pointer: the object under it if there is one, else a snapped point in the bay. */
 export function anchorAt(
-	doc: PlanDocument,
+	doc: SketchDocument,
 	hitObjectId: string | null,
 	world: Point,
 	canvas: CanvasSize,
@@ -42,12 +42,12 @@ export function anchorAt(
 	return { kind: 'point', ...clampInside(snapPoint(world, step), canvas) };
 }
 
-export function addAnnotation(doc: PlanDocument, a: Annotation): PlanDocument {
+export function addAnnotation(doc: SketchDocument, a: Annotation): SketchDocument {
 	return { ...doc, annotations: [...doc.annotations, a] };
 }
 
 /** Sets a text label's text (trimmed, at most 200 characters); empty text changes nothing. */
-export function setText(doc: PlanDocument, id: string, text: string): PlanDocument {
+export function setText(doc: SketchDocument, id: string, text: string): SketchDocument {
 	const next = text.trim().slice(0, MAX_TEXT);
 	if (!next) return doc;
 	return {
@@ -59,11 +59,11 @@ export function setText(doc: PlanDocument, id: string, text: string): PlanDocume
 }
 
 export function setAnchor(
-	doc: PlanDocument,
+	doc: SketchDocument,
 	id: string,
 	end: 'from' | 'to',
 	anchor: Anchor
-): PlanDocument {
+): SketchDocument {
 	return {
 		...doc,
 		annotations: doc.annotations.map((a) =>

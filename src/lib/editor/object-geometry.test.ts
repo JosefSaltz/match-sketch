@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { getEntry } from '../catalog/index';
-import type { PlanObject } from '../model/plan';
+import type { SketchObject } from '../model/sketch';
 import { localBox, rotatedBounds, type Rect } from './object-geometry';
 
-const obj = (o: Partial<PlanObject>): PlanObject => ({
+const obj = (o: Partial<SketchObject>): SketchObject => ({
 	id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
 	symbolId: 'popper',
 	x: 10,

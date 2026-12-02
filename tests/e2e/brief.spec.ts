@@ -1,6 +1,6 @@
 import { type Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { bayPoint, createCanvas, createPlanFromCanvas, dragFromPalette } from './helpers';
+import { bayPoint, createCanvas, createSketchFromCanvas, dragFromPalette } from './helpers';
 
 const brief = (page: Page) => page.getByRole('tabpanel', { name: 'Brief' });
 const props = (page: Page) => page.getByRole('tabpanel', { name: 'Properties' });
@@ -13,7 +13,7 @@ async function openBrief(page: Page) {
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 });
 
 test('brief fields save and come back after reload', async ({ page }) => {

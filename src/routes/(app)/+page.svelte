@@ -23,16 +23,16 @@
 	import { formatMatchDate, stageCount } from '#lib/matches/format.js';
 	import MatchForm from '#lib/matches/MatchForm.svelte';
 	import { createCanvas, deleteCanvas, listCanvases, updateCanvas } from '#lib/store/canvases.js';
-	import { createMatch, deleteMatch, listMatches, unassignedPlans } from '#lib/store/matches.js';
+	import { createMatch, deleteMatch, listMatches, unassignedSketches } from '#lib/store/matches.js';
 	import { getDb } from '#lib/store/index.js';
-	import { deletePlan, duplicatePlan, listPlans } from '#lib/store/plans.js';
+	import { deleteSketch, duplicateSketch, listSketches } from '#lib/store/sketches.js';
 	import {
-		planTitle,
+		sketchTitle,
 		type CanvasInput,
 		type CanvasRecord,
 		type MatchInput,
 		type MatchRecord,
-		type PlanRecord
+		type SketchRecord
 	} from '#lib/store/records.js';
 	import { resolve } from '$app/paths';
 
@@ -41,15 +41,15 @@
 	let pickingTheme = $state(false);
 	let showingCredits = $state(false);
 
-	let plans = $state<PlanRecord[]>([]);
+	let sketches = $state<SketchRecord[]>([]);
 	let matches = $state<MatchRecord[]>([]);
 	let creatingMatch = $state(false);
 	let deletingMatch = $state<MatchRecord | null>(null);
-	/** Plans not in a match; plans in a match are listed on its screen. */
-	const unassigned = $derived(unassignedPlans(plans, matches));
-	/** How many stages a match has (its plans that aren't deleted). */
-	const stagesIn = (matchId: string) => plans.filter((p) => p.matchId === matchId).length;
-	let deletingPlan = $state<PlanRecord | null>(null);
+	/** Sketches not in a match; sketches in a match are listed on its screen. */
+	const unassigned = $derived(unassignedSketches(sketches, matches));
+	/** How many stages a match has (its sketches that aren't deleted). */
+	const stagesIn = (matchId: string) => sketches.filter((p) => p.matchId === matchId).length;
+	let deletingSketch = $state<SketchRecord | null>(null);
 	let canvases = $state<CanvasRecord[]>([]);
 	let canvasDialog = $state<{ mode: 'create' } | { mode: 'edit'; canvas: CanvasRecord } | null>(
 		null
@@ -60,8 +60,8 @@
 		canvases = await listCanvases(getDb());
 	}
 
-	async function refreshPlans() {
-		plans = await listPlans(getDb());
+	async function refreshSketches() {
+		sketches = await listSketches(getDb());
 	}
 
 	async function refreshMatches() {
@@ -86,7 +86,7 @@
 
 	onMount(() => {
 		if (data.account.id) void checkAdmin(data.account.id);
-		void refreshPlans();
+		void refreshSketches();
 		void refreshCanvases();
 		void refreshMatches();
 	});
@@ -94,7 +94,7 @@
 	$effect(() => {
 		void syncState.revision;
 		untrack(() => {
-			void refreshPlans();
+			void refreshSketches();
 			void refreshCanvases();
 			void refreshMatches();
 		});
@@ -161,19 +161,19 @@
 		if (!deletingMatch) return;
 		await deleteMatch(getDb(), deletingMatch.id);
 		deletingMatch = null;
-		await Promise.all([refreshMatches(), refreshPlans()]);
+		await Promise.all([refreshMatches(), refreshSketches()]);
 	}
 
-	async function duplicate(plan: PlanRecord) {
-		await duplicatePlan(getDb(), plan.id);
-		await refreshPlans();
+	async function duplicate(sketch: SketchRecord) {
+		await duplicateSketch(getDb(), sketch.id);
+		await refreshSketches();
 	}
 
-	async function confirmDeletePlan() {
-		if (!deletingPlan) return;
-		await deletePlan(getDb(), deletingPlan.id);
-		deletingPlan = null;
-		await refreshPlans();
+	async function confirmDeleteSketch() {
+		if (!deletingSketch) return;
+		await deleteSketch(getDb(), deletingSketch.id);
+		deletingSketch = null;
+		await refreshSketches();
 	}
 
 	const edited = (iso: string) =>
@@ -293,33 +293,36 @@
 			{/if}
 		</section>
 
-		<section aria-labelledby="plans-heading" class="grid gap-4">
-			<h2 id="plans-heading" class="m-0 font-display text-2xl tracking-wide uppercase">
+		<section aria-labelledby="sketches-heading" class="grid gap-4">
+			<h2 id="sketches-heading" class="m-0 font-display text-2xl tracking-wide uppercase">
 				Unassigned sketches
 			</h2>
 			{#if unassigned.length}
 				<ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-5 p-0">
-					{#each unassigned as plan (plan.id)}
+					{#each unassigned as sketch (sketch.id)}
 						<li
 							class="overflow-hidden rounded-xl border-[3px] border-black bg-white shadow-[3px_3px_0_#000]"
 						>
 							<header class="bg-theme border-b-[3px] border-black px-3 py-2.5">
 								<h3 class="m-0 font-display text-base tracking-wide uppercase text-outline-sm">
-									{planTitle(plan)}
+									{sketchTitle(sketch)}
 								</h3>
 							</header>
 							<div class="grid gap-3 p-3">
-								<Thumbnail {plan} />
+								<Thumbnail {sketch} />
 								<p class="m-0 grid text-sm text-muted">
-									<span>{formatDimensions(plan.widthFt, plan.depthFt, plan.unit)}</span>
-									<span>Edited {edited(plan.updatedAt)}</span>
+									<span>{formatDimensions(sketch.widthFt, sketch.depthFt, sketch.unit)}</span>
+									<span>Edited {edited(sketch.updatedAt)}</span>
 								</p>
 								<div class="flex flex-wrap gap-2">
-									<Button variant="primary" href={resolve('/(app)/sketches/[id]', { id: plan.id })}>
+									<Button
+										variant="primary"
+										href={resolve('/(app)/sketches/[id]', { id: sketch.id })}
+									>
 										Open
 									</Button>
-									<Button onclick={() => duplicate(plan)}>Duplicate</Button>
-									<Button variant="danger" onclick={() => (deletingPlan = plan)}>Delete</Button>
+									<Button onclick={() => duplicate(sketch)}>Duplicate</Button>
+									<Button variant="danger" onclick={() => (deletingSketch = sketch)}>Delete</Button>
 								</div>
 							</div>
 						</li>
@@ -327,7 +330,7 @@
 				</ul>
 			{:else}
 				<p class="m-0 text-muted">
-					{plans.length
+					{sketches.length
 						? 'No unassigned sketches.'
 						: 'No sketches yet. Start one with “New sketch”.'}
 				</p>
@@ -386,13 +389,13 @@
 	</Dialog>
 {/if}
 
-{#if deletingPlan}
+{#if deletingSketch}
 	<ConfirmDialog
 		title="Delete sketch"
-		message={`Delete sketch "${planTitle(deletingPlan)}"?`}
+		message={`Delete sketch "${sketchTitle(deletingSketch)}"?`}
 		confirmLabel="Delete"
-		onconfirm={confirmDeletePlan}
-		oncancel={() => (deletingPlan = null)}
+		onconfirm={confirmDeleteSketch}
+		oncancel={() => (deletingSketch = null)}
 	/>
 {/if}
 

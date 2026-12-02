@@ -17,7 +17,7 @@ import {
 	uniqueIndex,
 	uuid
 } from 'drizzle-orm/pg-core';
-import type { PlanDocument } from '../../model/plan';
+import type { SketchDocument } from '../../model/sketch';
 import { authenticatedRole, authUsers } from 'drizzle-orm/supabase';
 
 export const profileRole = pgEnum('profile_role', ['md', 'admin']);
@@ -76,7 +76,7 @@ const syncColumns = () => ({
 /**
  * A record's read-only link (spec §7.11): the token is kept while sharing is off, so the same
  * link (and printed QR codes) work again when it is turned back on. Tokens are unique across
- * plans and matches; the server checks the other table on push.
+ * sketches and matches; the server checks the other table on push.
  */
 const shareColumns = () => ({
 	shareId: text('share_id').unique(),
@@ -118,7 +118,7 @@ export const matches = pgTable(
 );
 
 /** No foreign keys between synced records: offline devices push them in any order. */
-export const plans = pgTable(
+export const sketches = pgTable(
 	'sketches',
 	{
 		...syncColumns(),
@@ -130,7 +130,7 @@ export const plans = pgTable(
 		depthFt: doublePrecision('depth_ft').notNull(),
 		unit: lengthUnit().notNull(),
 		schemaVersion: integer('schema_version').notNull(),
-		document: jsonb().$type<PlanDocument>().notNull()
+		document: jsonb().$type<SketchDocument>().notNull()
 	},
 	(t) => syncPolicies('sketches', t)
 );
@@ -170,7 +170,7 @@ export const aiDrafts = pgTable(
 		ownerId: uuid('owner_id')
 			.notNull()
 			.references(() => authUsers.id, { onDelete: 'cascade' }),
-		planId: uuid('sketch_id').notNull(),
+		sketchId: uuid('sketch_id').notNull(),
 		model: text().notNull(),
 		status: draftStatus().notNull(),
 		inputTokens: integer('input_tokens').notNull(),

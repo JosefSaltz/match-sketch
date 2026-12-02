@@ -1,4 +1,4 @@
-import type { SymbolSize } from '../model/plan';
+import type { SymbolSize } from '../model/sketch';
 
 export type Orientation = 'portrait' | 'landscape';
 

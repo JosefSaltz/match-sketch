@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import { PLAN_SCHEMA_VERSION } from '../model/plan';
+import { SKETCH_SCHEMA_VERSION } from '../model/sketch';
 import { ShareSchema } from '../model/share';
-import { AnyPlanDocumentSchema, readPlanDocument } from '../model/upgrade';
+import { AnySketchDocumentSchema, readSketchDocument } from '../model/upgrade';
 import {
 	CanvasInputSchema,
 	MatchInputSchema,
 	type CanvasRecord,
 	type MatchRecord,
-	type PlanRecord
+	type SketchRecord
 } from '../store/records';
 
 /**
@@ -18,8 +18,8 @@ import {
 export type SyncTable = 'canvases' | 'matches' | 'sketches';
 export const SYNC_TABLES: readonly SyncTable[] = ['canvases', 'matches', 'sketches'];
 
-/** The plan document schema this app understands. */
-export const SUPPORTED_SCHEMA_VERSION = PLAN_SCHEMA_VERSION;
+/** The sketch document schema this app understands. */
+export const SUPPORTED_SCHEMA_VERSION = SKETCH_SCHEMA_VERSION;
 
 export const MAX_PUSH_RECORDS = 50;
 export const MAX_PULL_RECORDS = 200;
@@ -32,7 +32,7 @@ const meta = {
 
 const canvasFields = { ...meta, ...CanvasInputSchema.shape };
 const matchFields = { ...meta, ...MatchInputSchema.shape };
-const planFields = {
+const sketchFields = {
 	...meta,
 	matchId: z.uuid().nullable(),
 	stageOrder: z.int().min(0).nullable(),
@@ -51,12 +51,12 @@ export const WireRecordSchema = z.discriminatedUnion('table', [
 	z.object({ table: z.literal('matches'), ...matchFields, ...pushedShare }),
 	z.object({
 		table: z.literal('sketches'),
-		...planFields,
+		...sketchFields,
 		...pushedShare,
 		// An app from before schema version 2 (a stale tab) still pushes version 1; the server
 		// stores it upgraded.
 		schemaVersion: z.literal([1, SUPPORTED_SCHEMA_VERSION]),
-		document: AnyPlanDocumentSchema
+		document: AnySketchDocumentSchema
 	})
 ]);
 export type WireRecord = z.infer<typeof WireRecordSchema>;
@@ -64,15 +64,15 @@ export type WireRecord = z.infer<typeof WireRecordSchema>;
 const version = { version: z.int().min(1) };
 
 /**
- * A record as the server has it. Plans are lenient about the schema version and document, so a
- * plan saved by a newer app is recognised (and left alone) instead of failing the whole pull.
+ * A record as the server has it. Sketches are lenient about the schema version and document, so a
+ * sketch saved by a newer app is recognised (and left alone) instead of failing the whole pull.
  */
 export const ServerRecordSchema = z.discriminatedUnion('table', [
 	z.object({ table: z.literal('canvases'), ...canvasFields, ...version }),
 	z.object({ table: z.literal('matches'), ...matchFields, ...version, ...storedShare }),
 	z.object({
 		table: z.literal('sketches'),
-		...planFields,
+		...sketchFields,
 		...version,
 		...storedShare,
 		schemaVersion: z.int().min(1),
@@ -115,7 +115,7 @@ export type PullResponse = z.infer<typeof PullResponseSchema>;
 /** The record as it goes up: without `dirty` or `version`. */
 export function toWire(
 	table: SyncTable,
-	record: CanvasRecord | MatchRecord | PlanRecord
+	record: CanvasRecord | MatchRecord | SketchRecord
 ): WireRecord {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const { dirty, version, ...fields } = record;
@@ -129,8 +129,8 @@ function withoutTable<R extends { table: SyncTable }>(record: R): Omit<R, 'table
 	return fields;
 }
 
-/** The device's copy of a server record (clean). Throws `newer-schema` for a newer plan. */
-export function fromServer(record: ServerRecord): CanvasRecord | MatchRecord | PlanRecord {
+/** The device's copy of a server record (clean). Throws `newer-schema` for a newer sketch. */
+export function fromServer(record: ServerRecord): CanvasRecord | MatchRecord | SketchRecord {
 	switch (record.table) {
 		case 'canvases':
 			return { ...withoutTable(record), dirty: 0 };
@@ -138,7 +138,7 @@ export function fromServer(record: ServerRecord): CanvasRecord | MatchRecord | P
 			return { ...withoutTable(record), dirty: 0 };
 		case 'sketches': {
 			if (record.schemaVersion > SUPPORTED_SCHEMA_VERSION) throw new Error('newer-schema');
-			const document = readPlanDocument(record.document);
+			const document = readSketchDocument(record.document);
 			return {
 				...withoutTable(record),
 				schemaVersion: SUPPORTED_SCHEMA_VERSION,

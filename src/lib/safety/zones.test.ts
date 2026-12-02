@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPlanDocument, type PlanDocument, type PlanObject } from '../model/plan';
+import { emptySketchDocument, type SketchDocument, type SketchObject } from '../model/sketch';
 import { FAN_SOURCES, FT_PER_M, LAYER_IDS, SPLASH_SOURCES } from './sources';
 import {
 	FAR_FT,
@@ -112,7 +112,7 @@ describe('fanZone', () => {
 });
 
 describe('dangerZones', () => {
-	const obj = (id: string, symbolId: string, x: number, y: number, extra = {}): PlanObject => ({
+	const obj = (id: string, symbolId: string, x: number, y: number, extra = {}): SketchObject => ({
 		id,
 		symbolId,
 		x,
@@ -121,8 +121,8 @@ describe('dangerZones', () => {
 		z: 0,
 		...extra
 	});
-	const doc: PlanDocument = {
-		...emptyPlanDocument(),
+	const doc: SketchDocument = {
+		...emptySketchDocument(),
 		objects: [
 			obj('s1', 'steel-static', 10, 40),
 			obj('s2', 'popper', 30, 50, { count: 4 }),

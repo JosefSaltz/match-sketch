@@ -80,7 +80,7 @@ function target(
 	};
 }
 
-/** The first set from spec §7.7, drawn in style A. Plan 1 ids are kept so saved plans still open. */
+/** The first set from spec §7.7, drawn in style A. Plan 1 ids are kept so saved sketches still open. */
 export const ENTRIES: readonly CatalogEntry[] = [
 	target('paper', 'Paper target', 'paper', ['IPSC target', 'USPSA target', 'cardboard']),
 	target('paper-small', 'Small paper target', 'paper', ['mini IPSC', 'small cardboard']),

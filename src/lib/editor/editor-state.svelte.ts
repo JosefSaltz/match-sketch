@@ -18,19 +18,19 @@ import {
 import { depthMapFor, toDrawn, toTrue, type DepthMap } from '../geometry/depth-map';
 import { gridChoice, gridSpacing, type GridChoice } from '../geometry/grid';
 import {
-	emptyPlanDocument,
+	emptySketchDocument,
 	type Anchor,
 	type Meaning,
-	type PlanDisplay,
-	type PlanDocument,
+	type SketchDisplay,
+	type SketchDocument,
 	type StageBrief,
 	type Step
-} from '../model/plan';
+} from '../model/sketch';
 import { stepsFromText } from '../model/procedure';
 import { markObjects, setStepArrows } from './walkthrough';
 import type { Share } from '../model/share';
 import { nextShare, type ShareAction } from '../store/share';
-import { effectiveStageNumber, now, planTitle, type PlanRecord } from '../store/records';
+import { effectiveStageNumber, now, sketchTitle, type SketchRecord } from '../store/records';
 import {
 	addAnnotation,
 	anchorAt,
@@ -61,7 +61,7 @@ export type { SaveStatus };
 
 export type NudgeDir = 'left' | 'right' | 'up' | 'down';
 
-/** The match a plan belongs to: its name, and its plans' ids in stage order. */
+/** The match a sketch belongs to: its name, and its sketches' ids in stage order. */
 export type MatchContext = { id: string; name: string; order: string[] };
 
 /** Palette tools that draw annotations instead of placing symbols. */
@@ -73,7 +73,7 @@ type MoveDrag = {
 	anchorId: string;
 	/** Screen offset from the press to the grabbed item's position, kept under the pointer. */
 	grab: Point;
-	base: PlanDocument;
+	base: SketchDocument;
 	/** Where the press started on screen; nothing moves until the pointer leaves the slop. */
 	startScreen: Point;
 	slopPx: number;
@@ -84,8 +84,8 @@ type MoveDrag = {
 
 /** An in-progress drag of a resize or rotate handle, previewed until release. */
 type HandleDrag =
-	| { kind: 'resize'; id: string; corner: Corner; grab: Point; base: PlanDocument }
-	| { kind: 'rotate'; id: string; base: PlanDocument };
+	| { kind: 'resize'; id: string; corner: Corner; grab: Point; base: SketchDocument }
+	| { kind: 'rotate'; id: string; base: SketchDocument };
 
 /**
  * An in-progress drag of an arrow or measure line's end: drawing a new line (`isNew`, moving its
@@ -97,7 +97,7 @@ type LinkDrag = {
 	type: 'arrow' | 'measure';
 	end: 'from' | 'to';
 	fixed: Anchor;
-	base: PlanDocument;
+	base: SketchDocument;
 };
 
 /**
@@ -111,31 +111,31 @@ export const ROTATE_SNAP_DEG = 15;
 
 export type EditorDeps = {
 	/** Writes the document to IndexedDB, stamped with the time of the edit. */
-	save: (doc: PlanDocument, at: string) => Promise<void>;
+	save: (doc: SketchDocument, at: string) => Promise<void>;
 	/** Called when a dragged item crosses a grid line (the editor plays a click). */
 	onGridCross?: () => void;
 	/** A synchronous copy of the newest edit that survives a reload (see store/journal). */
-	journal?: { write: (doc: PlanDocument, at: string) => void; clear: () => void };
-	/** Saves the plan's share link (in order with document saves; see plan-saver). */
+	journal?: { write: (doc: SketchDocument, at: string) => void; clear: () => void };
+	/** Saves the sketch's share link (in order with document saves; see sketch-saver). */
 	setShare?: (share: Share) => Promise<void>;
 };
 
 const FIT_PADDING_PX = 48;
 
 /**
- * Editor state for one plan. Documents are immutable values held in `$state.raw` (no deep
+ * Editor state for one sketch. Documents are immutable values held in `$state.raw` (no deep
  * proxies), so they can go straight into history and IndexedDB.
  */
 export class EditorState {
-	readonly plan: PlanRecord;
-	/** The plan's match, when it belongs to one (loaded with the plan). */
+	readonly sketch: SketchRecord;
+	/** The sketch's match, when it belongs to one (loaded with the sketch). */
 	readonly match: MatchContext | null;
 	#deps: EditorDeps;
-	#history: History<PlanDocument>;
+	#history: History<SketchDocument>;
 
-	#current = $state.raw<PlanDocument>(emptyPlanDocument());
+	#current = $state.raw<SketchDocument>(emptySketchDocument());
 	/** A temporary document shown while dragging; committed on release. */
-	preview = $state.raw<PlanDocument | null>(null);
+	preview = $state.raw<SketchDocument | null>(null);
 	doc = $derived(this.preview ?? this.#current);
 
 	/** Size of the canvas element in px; bound directly by the canvas component. */
@@ -145,7 +145,7 @@ export class EditorState {
 
 	/** Set once the user zooms or pans; until then the view fits the bay (and refits on resize). */
 	#manualViewport = $state.raw<Viewport | null>(null);
-	/** The plan's scale break as a depth map (spec §7.4), or null. */
+	/** The sketch's scale break as a depth map (spec §7.4), or null. */
 	depth: DepthMap | null = $derived(depthMapFor(this.doc.scaleBreaks, this.canvas.depthFt));
 	/** A manual zoom/pan keeps its scale and offsets but always draws through the current break. */
 	viewport: Viewport = $derived({
@@ -170,7 +170,7 @@ export class EditorState {
 	canRedo = $state(false);
 	/** The swing of the items being dragged (visual only). */
 	readonly swing = new DragSwing();
-	/** The plan's read-only link (spec §7.11); not part of the document, so not undoable. */
+	/** The sketch's read-only link (spec §7.11); not part of the document, so not undoable. */
 	share = $state.raw<Share | null>(null);
 	/** Which tab the right column shows. */
 	panel = $state<'properties' | 'brief' | 'walkthrough'>('properties');
@@ -181,15 +181,15 @@ export class EditorState {
 	);
 	/** The field being typed in; its keystrokes share one undo step (see setBrief). */
 	#typing: string | null = null;
-	#queue: SaveQueue<{ doc: PlanDocument; at: string }>;
+	#queue: SaveQueue<{ doc: SketchDocument; at: string }>;
 
-	constructor(plan: PlanRecord, deps: EditorDeps, match: MatchContext | null = null) {
-		this.plan = plan;
+	constructor(sketch: SketchRecord, deps: EditorDeps, match: MatchContext | null = null) {
+		this.sketch = sketch;
 		this.match = match;
 		this.#deps = deps;
-		this.#history = createHistory(plan.document);
-		this.share = plan.share;
-		this.#current = plan.document;
+		this.#history = createHistory(sketch.document);
+		this.share = sketch.share;
+		this.#current = sketch.document;
 		this.#queue = new SaveQueue(
 			({ doc, at }) => deps.save(doc, at),
 			(status) => {
@@ -227,24 +227,24 @@ export class EditorState {
 		return this.#deps.setShare?.(this.share) ?? Promise.resolve();
 	}
 
-	/** The typed stage number, else the plan's place in its match. */
+	/** The typed stage number, else the sketch's place in its match. */
 	get stageNumber(): string {
 		return effectiveStageNumber(
-			{ id: this.plan.id, document: this.doc },
+			{ id: this.sketch.id, document: this.doc },
 			this.match?.order ?? null
 		);
 	}
 
 	get title(): string {
-		return planTitle({ document: this.doc }, this.stageNumber);
+		return sketchTitle({ document: this.doc }, this.stageNumber);
 	}
 
-	/** The plan's own copy of the bay dimensions. */
+	/** The sketch's own copy of the bay dimensions. */
 	get canvas(): CanvasSize {
-		return { widthFt: this.plan.widthFt, depthFt: this.plan.depthFt };
+		return { widthFt: this.sketch.widthFt, depthFt: this.sketch.depthFt };
 	}
 
-	commit(next: PlanDocument): void {
+	commit(next: SketchDocument): void {
 		this.#typing = null;
 		// A change from elsewhere (e.g. a key press) ends any drag, so its release can't undo it.
 		this.#endDrags();
@@ -267,7 +267,7 @@ export class EditorState {
 	}
 
 	/** Makes `doc` current and saves it right away: journal first (synchronous), then IndexedDB. */
-	#show(doc: PlanDocument): void {
+	#show(doc: SketchDocument): void {
 		this.#current = doc;
 		this.preview = null;
 		this.canUndo = this.#history.canUndo;
@@ -277,7 +277,7 @@ export class EditorState {
 			(id) => doc.objects.some((o) => o.id === id) || doc.annotations.some((a) => a.id === id)
 		);
 		if (kept.length !== this.selection.length) this.selection = kept;
-		// One timestamp per edit, shared by the journal and the stored plan, so recovery can tell
+		// One timestamp per edit, shared by the journal and the stored sketch, so recovery can tell
 		// which is newer even when an earlier save lands after this edit was journaled.
 		const at = now();
 		this.#deps.journal?.write(doc, at);
@@ -292,7 +292,7 @@ export class EditorState {
 		this.preview = null;
 	}
 
-	setPreview(doc: PlanDocument | null): void {
+	setPreview(doc: SketchDocument | null): void {
 		this.preview = doc;
 	}
 
@@ -555,9 +555,9 @@ export class EditorState {
 	/** Turns the grid off, back to the fine grid, or to guide lines every `choice` feet. */
 	setGrid(choice: GridChoice): void {
 		const doc = this.#current;
-		const rest: PlanDisplay = { ...doc.display };
+		const rest: SketchDisplay = { ...doc.display };
 		delete rest.gridFt;
-		const display: PlanDisplay =
+		const display: SketchDisplay =
 			choice === 'off'
 				? { ...rest, showGrid: false }
 				: choice === 'fine'
@@ -566,7 +566,7 @@ export class EditorState {
 		this.commit({ ...doc, display });
 	}
 
-	setDisplay(patch: Partial<PlanDisplay>): void {
+	setDisplay(patch: Partial<SketchDisplay>): void {
 		const doc = this.#current;
 		this.commit({ ...doc, display: { ...doc.display, ...patch } });
 	}

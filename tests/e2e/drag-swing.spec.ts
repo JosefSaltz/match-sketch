@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { bayPoint, createCanvas, createPlanFromCanvas, dragFromPalette } from './helpers';
+import { bayPoint, createCanvas, createSketchFromCanvas, dragFromPalette } from './helpers';
 
 // The rest of the suite runs with reduced motion so swings can't disturb measurements.
 test.use({ reducedMotion: 'no-preference' });
@@ -7,7 +7,7 @@ test.use({ reducedMotion: 'no-preference' });
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 	await dragFromPalette(page, 'popper', await bayPoint(page, 0.3, 0.5));
 	await expect(page.getByTestId('object')).toHaveCount(1);
 });

@@ -2,13 +2,13 @@
 	import { resolve } from '$app/paths';
 	import { depthMapFor } from '#lib/geometry/depth-map.js';
 	import { formatMatchDate } from '#lib/matches/format.js';
-	import { SYMBOL_PX } from '#lib/model/plan.js';
+	import { SYMBOL_PX } from '#lib/model/sketch.js';
 	import { displaySteps } from '#lib/model/procedure.js';
 	import PrintDiagram from '#lib/print/PrintDiagram.svelte';
 	import Thumbnail from '#lib/print/Thumbnail.svelte';
 	import { targetsText } from '#lib/brief/tally.js';
-	import { asPlanRecord, sharedStage } from '#lib/share/client.js';
-	import { planTitle } from '#lib/store/records.js';
+	import { asSketchRecord, sharedStage } from '#lib/share/client.js';
+	import { sketchTitle } from '#lib/store/records.js';
 	import Button from '#lib/ui/Button.svelte';
 	import Wordmark from '#lib/ui/Wordmark.svelte';
 	import WalkthroughPlayer from '#lib/walkthrough/WalkthroughPlayer.svelte';
@@ -22,12 +22,14 @@
 	const listing = $derived(view?.kind === 'match' && data.stageId === null);
 	const notFound = $derived(!view || (!listing && !stage));
 
-	const plan = $derived(stage?.plan ?? null);
-	const doc = $derived(plan?.document ?? null);
-	const title = $derived(plan ? planTitle({ document: plan.document }, plan.stageNumber) : '');
+	const sketch = $derived(stage?.sketch ?? null);
+	const doc = $derived(sketch?.document ?? null);
+	const title = $derived(
+		sketch ? sketchTitle({ document: sketch.document }, sketch.stageNumber) : ''
+	);
 	const steps = $derived(doc ? displaySteps(doc.brief.steps) : []);
-	const depth = $derived(plan ? depthMapFor(plan.document.scaleBreaks, plan.depthFt) : null);
-	const canvas = $derived(plan ? { widthFt: plan.widthFt, depthFt: plan.depthFt } : null);
+	const depth = $derived(sketch ? depthMapFor(sketch.document.scaleBreaks, sketch.depthFt) : null);
+	const canvas = $derived(sketch ? { widthFt: sketch.widthFt, depthFt: sketch.depthFt } : null);
 	const facts = $derived(
 		doc
 			? [
@@ -42,7 +44,7 @@
 
 	/** The stage whose walkthrough is showing, so moving to another stage shows its overview. */
 	let walkingId = $state<string | null>(null);
-	const walking = $derived(plan !== null && walkingId === plan.id);
+	const walking = $derived(sketch !== null && walkingId === sketch.id);
 	let width = $state(0);
 	/** Tall enough for the bay's shape, within a phone screen. */
 	const height = $derived(
@@ -55,8 +57,8 @@
 	const neighbours = $derived.by(() => {
 		if (view?.kind !== 'match' || !stage) return null;
 		return {
-			previous: view.plans[stage.index - 1] ?? null,
-			next: view.plans[stage.index + 1] ?? null
+			previous: view.sketches[stage.index - 1] ?? null,
+			next: view.sketches[stage.index + 1] ?? null
 		};
 	});
 	const pageTitle = $derived(
@@ -95,18 +97,18 @@
 			</div>
 			<section aria-labelledby="stages-heading" class="grid gap-2">
 				<h2 id="stages-heading" class="m-0 font-display text-lg tracking-wide uppercase">Stages</h2>
-				{#if view.plans.length}
+				{#if view.sketches.length}
 					<ol
 						class="m-0 list-none divide-y-2 divide-border overflow-hidden rounded-xl border-[3px] border-black bg-white p-0"
 					>
-						{#each view.plans as p (p.id)}
-							{@const t = planTitle({ document: p.document }, p.stageNumber)}
+						{#each view.sketches as p (p.id)}
+							{@const t = sketchTitle({ document: p.document }, p.stageNumber)}
 							<li>
 								<a
 									href={`${resolve('/s/[token]', { token: data.token })}?stage=${p.id}`}
 									class="focus-ring flex min-h-11 items-center gap-3 p-3 no-underline"
 								>
-									<Thumbnail plan={asPlanRecord(p)} title={t} width={96} height={72} />
+									<Thumbnail sketch={asSketchRecord(p)} title={t} width={96} height={72} />
 									<span class="font-semibold">{t}</span>
 								</a>
 							</li>
@@ -116,8 +118,8 @@
 					<p class="m-0 text-muted">This match has no stages yet.</p>
 				{/if}
 			</section>
-		{:else if stage && plan && doc && canvas}
-			{#key plan.id}
+		{:else if stage && sketch && doc && canvas}
+			{#key sketch.id}
 				{#if neighbours}
 					<nav aria-label="Stages" class="flex flex-wrap items-center gap-2 text-sm">
 						<a class="focus-ring underline" href={resolve('/s/[token]', { token: data.token })}>
@@ -158,7 +160,7 @@
 						<WalkthroughPlayer
 							{doc}
 							{canvas}
-							unit={plan.unit}
+							unit={sketch.unit}
 							{depth}
 							{title}
 							onclose={() => (walkingId = null)}
@@ -167,7 +169,7 @@
 				{:else}
 					<div class="flex flex-wrap gap-2">
 						{#if steps.length}
-							<Button variant="primary" onclick={() => (walkingId = plan.id)}>Walkthrough</Button>
+							<Button variant="primary" onclick={() => (walkingId = sketch.id)}>Walkthrough</Button>
 						{/if}
 						<Button
 							href={`${resolve('/s/[token]/print', { token: data.token })}${data.stageId ? `?stage=${encodeURIComponent(data.stageId)}` : ''}`}
@@ -191,7 +193,7 @@
 								<PrintDiagram
 									{doc}
 									{canvas}
-									unit={plan.unit}
+									unit={sketch.unit}
 									area={{ x: 0, y: 0, width, height }}
 									{symbolPx}
 									{depth}

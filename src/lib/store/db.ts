@@ -1,14 +1,14 @@
 import Dexie, { type Table } from 'dexie';
-import { PLAN_SCHEMA_VERSION } from '../model/plan';
-import { readPlanDocument } from '../model/upgrade';
-import type { CanvasRecord, MatchRecord, PlanRecord } from './records';
+import { SKETCH_SCHEMA_VERSION } from '../model/sketch';
+import { readSketchDocument } from '../model/upgrade';
+import type { CanvasRecord, MatchRecord, SketchRecord } from './records';
 
 /** A per-device preference, e.g. the chosen theme. */
 export type SettingRecord = { key: string; value: string; updatedAt: string };
 
 export class MatchSketchDB extends Dexie {
 	declare canvases: Table<CanvasRecord, string>;
-	declare sketches: Table<PlanRecord, string>;
+	declare sketches: Table<SketchRecord, string>;
 	declare settings: Table<SettingRecord, string>;
 	declare matches: Table<MatchRecord, string>;
 
@@ -29,8 +29,8 @@ export class MatchSketchDB extends Dexie {
 			settings: 'key',
 			matches: 'id, updatedAt, dirty'
 		});
-		// Plan schema version 2: the procedure became steps. Not marked dirty: the server upgrades
-		// its copy the same way when it reads it. Plans and matches also gain a share link.
+		// Sketch schema version 2: the procedure became steps. Not marked dirty: the server upgrades
+		// its copy the same way when it reads it. Sketches and matches also gain a share link.
 		this.version(4)
 			.stores({
 				canvases: 'id, name, updatedAt, dirty',
@@ -42,14 +42,14 @@ export class MatchSketchDB extends Dexie {
 				await tx
 					.table('plans')
 					.toCollection()
-					.modify((plan: { schemaVersion: number; document: unknown; share?: unknown }) => {
-						plan.share ??= null;
-						if (plan.schemaVersion !== 1) return;
+					.modify((sketch: { schemaVersion: number; document: unknown; share?: unknown }) => {
+						sketch.share ??= null;
+						if (sketch.schemaVersion !== 1) return;
 						try {
-							plan.document = readPlanDocument(plan.document);
-							plan.schemaVersion = PLAN_SCHEMA_VERSION;
+							sketch.document = readSketchDocument(sketch.document);
+							sketch.schemaVersion = SKETCH_SCHEMA_VERSION;
 						} catch {
-							// A plan this app can't read stays as it was rather than keep the store closed.
+							// A sketch this app can't read stays as it was rather than keep the store closed.
 						}
 					});
 				await tx

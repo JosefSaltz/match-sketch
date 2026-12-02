@@ -1,5 +1,5 @@
 import type { DraftRequest } from '../../../draft/contract';
-import { emptyPlanDocument } from '../../../model/plan';
+import { emptySketchDocument } from '../../../model/sketch';
 
 /**
  * The seven reference stages from the MD's deck (DRRC SOF Multigun, slides 1, 3, 5, 7, 8, 10
@@ -24,11 +24,11 @@ function stage(
 	targets: Record<string, number>,
 	labels: string[]
 ): EvalCase {
-	const brief = { ...emptyPlanDocument().brief, ...fields };
+	const brief = { ...emptySketchDocument().brief, ...fields };
 	return {
 		name,
 		request: {
-			planId: '00000000-0000-4000-8000-000000000000',
+			sketchId: '00000000-0000-4000-8000-000000000000',
 			description: brief.procedure,
 			brief,
 			canvas,

@@ -1,11 +1,11 @@
 import { CATALOG } from '../catalog/index';
-import type { PlanDocument, PlanObject } from '../model/plan';
+import type { SketchDocument, SketchObject } from '../model/sketch';
 
 /**
  * The computed Targets line of the stage brief, e.g. "4 paper targets, 3 static steel": target
  * objects only, counts summed per symbol, in catalog order. Empty when there are no targets.
  */
-export function targetsTally(objects: PlanObject[]): string {
+export function targetsTally(objects: SketchObject[]): string {
 	const counts = new Map<string, number>();
 	for (const o of objects) counts.set(o.symbolId, (counts.get(o.symbolId) ?? 0) + (o.count ?? 1));
 	const parts: string[] = [];
@@ -19,6 +19,6 @@ export function targetsTally(objects: PlanObject[]): string {
 }
 
 /** What the brief shows for Targets: the MD's override, or else the computed tally. */
-export function targetsText(doc: PlanDocument): string {
+export function targetsText(doc: SketchDocument): string {
 	return doc.brief.targetsOverride ?? targetsTally(doc.objects);
 }

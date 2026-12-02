@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
-import { createCanvas, createPlanFromCanvas } from './helpers';
+import { createCanvas, createSketchFromCanvas } from './helpers';
 
-test('plan from a saved canvas opens the editor at the right shape', async ({ page }) => {
+test('sketch from a saved canvas opens the editor at the right shape', async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
 	await page.getByRole('link', { name: 'New sketch' }).click();
@@ -15,7 +15,7 @@ test('plan from a saved canvas opens the editor at the right shape', async ({ pa
 	await expect(page.getByTestId('scale-bar')).toContainText('yd');
 });
 
-test('new canvas saved to the library from the new plan flow', async ({ page }) => {
+test('new canvas saved to the library from the new sketch flow', async ({ page }) => {
 	await page.goto('/sketches/new');
 	await page.getByLabel('New canvas').check();
 	await page.getByLabel('Name').fill('Rifle bay');
@@ -50,7 +50,7 @@ test('very long bay still fits and draws a sane grid', async ({ page }) => {
 test('zoom and fit', async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 	const w0 = (await page.getByTestId('bay').boundingBox())!.width;
 	await page.getByRole('button', { name: 'Zoom in' }).click();
 	expect((await page.getByTestId('bay').boundingBox())!.width).toBeGreaterThan(w0);
@@ -58,21 +58,21 @@ test('zoom and fit', async ({ page }) => {
 	expect((await page.getByTestId('bay').boundingBox())!.width).toBeCloseTo(w0, 0);
 });
 
-test('plans list: duplicate and delete', async ({ page }) => {
+test('sketches list: duplicate and delete', async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 	await page.goto('/');
-	const plans = page.getByRole('region', { name: 'Unassigned sketches' });
-	await plans.getByRole('button', { name: 'Duplicate' }).click();
-	await expect(plans.getByText('Untitled stage (copy)')).toBeVisible();
-	await plans
+	const sketches = page.getByRole('region', { name: 'Unassigned sketches' });
+	await sketches.getByRole('button', { name: 'Duplicate' }).click();
+	await expect(sketches.getByText('Untitled stage (copy)')).toBeVisible();
+	await sketches
 		.getByRole('listitem')
 		.filter({ hasText: '(copy)' })
 		.getByRole('button', { name: 'Delete' })
 		.click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
-	await expect(plans.getByRole('listitem')).toHaveCount(1);
+	await expect(sketches.getByRole('listitem')).toHaveCount(1);
 });
 
 test('zoom in grows even a tiny bay', async ({ page }) => {

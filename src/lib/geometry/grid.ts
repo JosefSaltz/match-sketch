@@ -70,7 +70,7 @@ export function gridChoice(display: { showGrid: boolean; gridFt?: number }): Gri
 
 const GUIDE_STEPS = [5, 10, 25, 50];
 
-/** Guide spacings offered for a plan's unit: every 5, 10, 25 or 50 of it. */
+/** Guide spacings offered for a sketch's unit: every 5, 10, 25 or 50 of it. */
 export function guideOptions(unit: LengthUnit): { ft: number; label: string }[] {
 	return GUIDE_STEPS.map((v) => ({ ft: toFeet(v, unit), label: `Every ${v} ${unit}` }));
 }

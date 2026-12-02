@@ -1,4 +1,4 @@
-import type { Step } from './plan';
+import type { Step } from './sketch';
 
 /** The procedure as one block of text: its steps' lines, blank ones included. */
 export function procedureText(steps: Step[]): string {

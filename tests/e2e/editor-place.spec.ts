@@ -1,10 +1,10 @@
 import { expect, test } from './fixtures';
-import { bayPoint, createCanvas, createPlanFromCanvas, dragFromPalette } from './helpers';
+import { bayPoint, createCanvas, createSketchFromCanvas, dragFromPalette } from './helpers';
 
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 });
 
 test('drag a popper onto the bay', async ({ page }) => {

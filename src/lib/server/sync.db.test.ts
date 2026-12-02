@@ -1,11 +1,11 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import { emptyPlanDocument } from '../model/plan';
+import { emptySketchDocument } from '../model/sketch';
 import { newShareId } from '../model/share';
-import { readPlanDocument } from '../model/upgrade';
+import { readSketchDocument } from '../model/upgrade';
 import { WireRecordSchema, type WireRecord } from '../sync/wire';
 import { createDatabase } from './db/client';
-import { canvases, matches, plans } from './db/schema';
+import { canvases, matches, sketches } from './db/schema';
 import { pullChanges, pushRecords } from './sync';
 import { testAdminClient, testDatabaseUrl, uniqueEmail } from './testing/supabase';
 
@@ -40,7 +40,7 @@ function canvas(name = 'Bay', id: string = crypto.randomUUID()): CanvasWire {
 	};
 }
 
-function plan(): Extract<WireRecord, { table: 'sketches' }> {
+function sketch(): Extract<WireRecord, { table: 'sketches' }> {
 	return {
 		table: 'sketches',
 		id: crypto.randomUUID(),
@@ -53,7 +53,7 @@ function plan(): Extract<WireRecord, { table: 'sketches' }> {
 		depthFt: 60,
 		unit: 'yd',
 		schemaVersion: 2,
-		document: emptyPlanDocument()
+		document: emptySketchDocument()
 	};
 }
 
@@ -77,30 +77,30 @@ afterAll(async () => {
 	await database.close();
 });
 
-/** A plan document as an app before schema version 2 wrote it. */
+/** A sketch document as an app before schema version 2 wrote it. */
 function v1Document(procedure: string) {
-	const { steps, ...brief } = emptyPlanDocument().brief;
+	const { steps, ...brief } = emptySketchDocument().brief;
 	void steps;
-	return { ...emptyPlanDocument(), brief: { ...brief, procedure } };
+	return { ...emptySketchDocument(), brief: { ...brief, procedure } };
 }
 
-describe('plan schema version 2', () => {
+describe('sketch schema version 2', () => {
 	it('stores a version 1 push from an older app as version 2', async () => {
 		const owner = await createOwner();
-		const p = { ...plan(), schemaVersion: 1, document: v1Document('Start\nEngage T1') };
+		const p = { ...sketch(), schemaVersion: 1, document: v1Document('Start\nEngage T1') };
 		const [result] = await pushRecords(db, owner, [
 			{ record: WireRecordSchema.parse(p), baseVersion: 0 }
 		]);
 		expect(result.status).toBe('accepted');
-		const [row] = await db.select().from(plans).where(eq(plans.id, p.id));
+		const [row] = await db.select().from(sketches).where(eq(sketches.id, p.id));
 		expect(row.schemaVersion).toBe(2);
 		expect(row.document.brief.steps.map((s) => s.text)).toEqual(['Start', 'Engage T1']);
 	});
 
 	it('pulls a row a version 1 app saved as version 2', async () => {
 		const owner = await createOwner();
-		const p = plan();
-		await db.insert(plans).values({
+		const p = sketch();
+		await db.insert(sketches).values({
 			...p,
 			ownerId: owner,
 			version: 1,
@@ -111,9 +111,9 @@ describe('plan schema version 2', () => {
 		});
 		const { records } = await pullAll(owner);
 		const pulled = records.find((r) => r.id === p.id);
-		if (pulled?.table !== 'sketches') throw new Error('expected the plan');
+		if (pulled?.table !== 'sketches') throw new Error('expected the sketch');
 		expect(pulled.schemaVersion).toBe(2);
-		expect(readPlanDocument(pulled.document).brief.steps.map((s) => s.text)).toEqual(['Start']);
+		expect(readSketchDocument(pulled.document).brief.steps.map((s) => s.text)).toEqual(['Start']);
 	});
 });
 
@@ -122,7 +122,7 @@ describe('share links', () => {
 
 	it('round-trips a pushed share through pull', async () => {
 		const owner = await createOwner();
-		const p = { ...plan(), share: { id: newShareId(), on: true } };
+		const p = { ...sketch(), share: { id: newShareId(), on: true } };
 		await pushRecords(db, owner, [{ record: p, baseVersion: 0 }]);
 		const { records } = await pullAll(owner);
 		expect(records.find((r) => r.id === p.id)).toMatchObject({ share: p.share });
@@ -130,20 +130,20 @@ describe('share links', () => {
 
 	it('keeps the stored share when an older app pushes none', async () => {
 		const owner = await createOwner();
-		const p = { ...plan(), share: { id: newShareId(), on: true } };
+		const p = { ...sketch(), share: { id: newShareId(), on: true } };
 		await pushRecords(db, owner, [{ record: p, baseVersion: 0 }]);
 		const { share, ...older } = p;
 		void share;
 		const [result] = await pushRecords(db, owner, [{ record: older, baseVersion: 1 }]);
 		expect(result.status).toBe('accepted');
-		const [row] = await db.select().from(plans).where(eq(plans.id, p.id));
+		const [row] = await db.select().from(sketches).where(eq(sketches.id, p.id));
 		expect(row).toMatchObject({ shareId: p.share.id, shareOn: true });
 	});
 
-	it('syncs a record whose token another plan or match holds, without the token', async () => {
+	it('syncs a record whose token another sketch or match holds, without the token', async () => {
 		const owner = await createOwner();
 		const other = await createOwner();
-		const theirs = { ...plan(), share: { id: tokenA, on: true } };
+		const theirs = { ...sketch(), share: { id: tokenA, on: true } };
 		await pushRecords(db, other, [{ record: theirs, baseVersion: 0 }]);
 		const match = {
 			table: 'matches' as const,
@@ -154,14 +154,14 @@ describe('share links', () => {
 			date: '',
 			share: { id: tokenA, on: true }
 		};
-		const fine = plan();
+		const fine = sketch();
 		const results = await pushRecords(db, owner, [
-			{ record: { ...plan(), share: { id: tokenA, on: false } }, baseVersion: 0 },
+			{ record: { ...sketch(), share: { id: tokenA, on: false } }, baseVersion: 0 },
 			{ record: match, baseVersion: 0 },
 			{ record: fine, baseVersion: 0 }
 		]);
 		expect(results.map((r) => r.status)).toEqual(['accepted', 'accepted', 'accepted']);
-		const [mine] = await db.select().from(plans).where(eq(plans.id, results[0].id));
+		const [mine] = await db.select().from(sketches).where(eq(sketches.id, results[0].id));
 		const [theirMatch] = await db.select().from(matches).where(eq(matches.id, match.id));
 		expect([mine.shareId, theirMatch.shareId]).toEqual([null, null]);
 	});
@@ -178,10 +178,10 @@ describe('share tokens stay with their first owner', () => {
 		share: { id: token, on: true }
 	});
 
-	it("gives a match that borrows a shared plan's id and token no link", async () => {
+	it("gives a match that borrows a shared sketch's id and token no link", async () => {
 		const victim = await createOwner();
 		const attacker = await createOwner();
-		const shared = { ...plan(), share: { id: newShareId(), on: true } };
+		const shared = { ...sketch(), share: { id: newShareId(), on: true } };
 		await pushRecords(db, victim, [{ record: shared, baseVersion: 0 }]);
 		await pushRecords(db, attacker, [
 			{ record: matchWith(shared.id, shared.share.id), baseVersion: 0 }
@@ -194,19 +194,19 @@ describe('share tokens stay with their first owner', () => {
 		const victim = await createOwner();
 		const attacker = await createOwner();
 		const old = newShareId();
-		const shared = { ...plan(), share: { id: old, on: true } };
+		const shared = { ...sketch(), share: { id: old, on: true } };
 		await pushRecords(db, victim, [{ record: shared, baseVersion: 0 }]);
-		// The victim resets the link: the old token is free in plans and matches, but still theirs.
+		// The victim resets the link: the old token is free in sketches and matches, but still theirs.
 		await pushRecords(db, victim, [
 			{ record: { ...shared, share: { id: newShareId(), on: true } }, baseVersion: 1 }
 		]);
-		const theirs = { ...plan(), share: { id: old, on: true } };
+		const theirs = { ...sketch(), share: { id: old, on: true } };
 		await pushRecords(db, attacker, [{ record: theirs, baseVersion: 0 }]);
-		const [row] = await db.select().from(plans).where(eq(plans.id, theirs.id));
+		const [row] = await db.select().from(sketches).where(eq(sketches.id, theirs.id));
 		expect(row.shareId).toBeNull();
 		// The owner may bring their old token back.
 		const [mine] = await pushRecords(db, victim, [
-			{ record: { ...plan(), share: { id: old, on: true } }, baseVersion: 0 }
+			{ record: { ...sketch(), share: { id: old, on: true } }, baseVersion: 0 }
 		]);
 		expect(mine.status).toBe('accepted');
 	});
@@ -306,8 +306,8 @@ describe('pullChanges', () => {
 	it('reads every table as of one moment, so a push landing mid-pull is not half seen', async () => {
 		const owner = await createOwner();
 		const c = canvas('Mid-pull');
-		const p = plan();
-		// A write that holds the plans table until it commits, with a canvas and a plan in it.
+		const p = sketch();
+		// A write that holds the sketches table until it commits, with a canvas and a sketch in it.
 		const write = db.transaction(async (tx) => {
 			await tx.execute(sql`lock table public.sketches in access exclusive mode`);
 			await tx.insert(canvases).values({
@@ -321,7 +321,7 @@ describe('pullChanges', () => {
 				depthFt: c.depthFt,
 				unit: c.unit
 			});
-			await tx.insert(plans).values({
+			await tx.insert(sketches).values({
 				id: p.id,
 				ownerId: owner,
 				version: 1,
@@ -339,7 +339,7 @@ describe('pullChanges', () => {
 			await new Promise((r) => setTimeout(r, 400));
 		});
 		await new Promise((r) => setTimeout(r, 100));
-		// The canvases are read before the write commits; the plans read waits for the lock.
+		// The canvases are read before the write commits; the sketches read waits for the lock.
 		const first = await pullChanges(db, owner, 0);
 		await write;
 		const second = await pullChanges(db, owner, first.cursor);
@@ -363,7 +363,7 @@ describe('pullChanges', () => {
 		await Promise.all(
 			Array.from({ length: 40 }, () => {
 				const c = canvas('Race');
-				const p = { ...plan(), sourceCanvasId: c.id };
+				const p = { ...sketch(), sourceCanvasId: c.id };
 				ids.push(c.id, p.id);
 				return pushRecords(db, owner, [
 					{ record: c, baseVersion: 0 },

@@ -2,7 +2,7 @@
 	import type { Point } from '#lib/geometry/types.js';
 	import { formatLength } from '#lib/geometry/units.js';
 	import { worldToScreen } from '#lib/geometry/viewport.js';
-	import type { LinkAnnotation } from '#lib/model/plan.js';
+	import type { LinkAnnotation } from '#lib/model/sketch.js';
 	import { measureFt, resolveAnchor } from '../annotations.js';
 	import type { EditorState } from '../editor-state.svelte.js';
 
@@ -82,7 +82,7 @@
 
 	const lengthText = (a: LinkAnnotation) => {
 		const ft = measureFt(editor.doc, a);
-		return ft === null ? '' : formatLength(ft, editor.plan.unit);
+		return ft === null ? '' : formatLength(ft, editor.sketch.unit);
 	};
 </script>
 

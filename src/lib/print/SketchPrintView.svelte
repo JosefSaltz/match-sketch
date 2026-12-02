@@ -1,11 +1,11 @@
 <script lang="ts">
-	import type { PlanRecord } from '#lib/store/records.js';
+	import type { SketchRecord } from '#lib/store/records.js';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
 	import { controlClass } from '#lib/ui/styles.js';
 	import Wordmark from '#lib/ui/Wordmark.svelte';
 	import { printInput, type PrintMatch } from './input.js';
-	import { defaultTileScale, layoutPlan, tileArea, tileScales } from './layout.js';
+	import { defaultTileScale, layoutSketch, tileArea, tileScales } from './layout.js';
 	import { measureText } from './measure.js';
 	import { downloadPdf } from './pdf.js';
 	import { pdfFileName } from './pdf-text.js';
@@ -13,11 +13,11 @@
 	import PrintPage from './PrintPage.svelte';
 
 	/**
-	 * A plan's print preview with its options, Print and Download PDF (spec §7.6). Used by the
+	 * A sketch's print preview with its options, Print and Download PDF (spec §7.6). Used by the
 	 * owner's print route and by the share link's.
 	 */
 	type Props = {
-		plan: PlanRecord;
+		sketch: SketchRecord;
 		match: PrintMatch | null;
 		/** The viewer link printed as a QR code, or null. */
 		link: string | null;
@@ -25,21 +25,21 @@
 		homeHref: string | null;
 		back: { href: string; label: string };
 	};
-	let { plan, match, link, homeHref, back }: Props = $props();
+	let { sketch, match, link, homeHref, back }: Props = $props();
 
 	let orientation = $state<Orientation>('portrait');
 	let diagram = $state<'fit' | 'tile'>('fit');
-	/** Feet per inch chosen for tiles; null means the default for this plan. */
+	/** Feet per inch chosen for tiles; null means the default for this sketch. */
 	let tileChoice = $state<number | null>(null);
 
-	const base = $derived(printInput(plan, match, { orientation, mode: 'fit' }, link));
-	const scales = $derived(tileScales(plan.unit));
+	const base = $derived(printInput(sketch, match, { orientation, mode: 'fit' }, link));
+	const scales = $derived(tileScales(sketch.unit));
 	const defaultScale = $derived(
-		defaultTileScale(base.canvas, base.depth, tileArea(orientation), plan.unit)
+		defaultTileScale(base.canvas, base.depth, tileArea(orientation), sketch.unit)
 	);
 	const tileScale = $derived(tileChoice ?? defaultScale);
 	const pages = $derived(
-		layoutPlan(
+		layoutSketch(
 			{ ...base, mode: diagram === 'fit' ? 'fit' : { tileScaleFtPerIn: tileScale } },
 			measureText
 		)
@@ -138,7 +138,7 @@
 	<main class="flex flex-col items-center gap-6 px-4 pb-10 print:block print:p-0">
 		{#each pages as page, i (i)}
 			<div class="page shadow-[0_2px_12px_rgb(0_0_0/0.18)] print:shadow-none">
-				<PrintPage {page} {plan} />
+				<PrintPage {page} {sketch} />
 			</div>
 		{/each}
 	</main>

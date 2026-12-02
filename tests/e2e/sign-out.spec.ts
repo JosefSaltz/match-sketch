@@ -1,25 +1,25 @@
 import { ensureUser } from '../../scripts/users';
 import { expect, test } from './fixtures';
-import { createCanvas, createPlanFromCanvas } from './helpers';
+import { createCanvas, createSketchFromCanvas } from './helpers';
 import { signIn } from './support/accounts';
 import { adminClient, uniqueEmail } from './support/admin';
 import { pushed, synced } from './support/devices';
 
-const plansOn = (page: import('@playwright/test').Page) =>
-	page.locator('section[aria-labelledby="plans-heading"]').getByRole('listitem');
+const sketchesOn = (page: import('@playwright/test').Page) =>
+	page.locator('section[aria-labelledby="sketches-heading"]').getByRole('listitem');
 
-async function makePlan(page: import('@playwright/test').Page) {
+async function makeSketch(page: import('@playwright/test').Page) {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay 4', width: '30', depth: '20', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay 4');
+	await createSketchFromCanvas(page, 'Bay 4');
 	await page.goto('/');
 }
 
-test('signing out clears the device; signing back in brings the plans back', async ({
+test('signing out clears the device; signing back in brings the sketches back', async ({
 	page,
 	account
 }) => {
-	await makePlan(page);
+	await makeSketch(page);
 	await pushed(page);
 	await page.getByRole('button', { name: 'Sign out' }).click();
 	await expect(page).toHaveURL(/\/sign-in/);
@@ -28,13 +28,13 @@ test('signing out clears the device; signing back in brings the plans back', asy
 	const otherId = await ensureUser({ ...other, role: 'md' });
 	await signIn(page, other);
 	await synced(page);
-	await expect(plansOn(page)).toHaveCount(0);
+	await expect(sketchesOn(page)).toHaveCount(0);
 	await page.getByRole('button', { name: 'Sign out' }).click();
 	await expect(page).toHaveURL(/\/sign-in/);
 
 	await signIn(page, account);
 	await synced(page);
-	await expect(plansOn(page)).toHaveCount(1);
+	await expect(sketchesOn(page)).toHaveCount(1);
 	await adminClient().auth.admin.deleteUser(otherId);
 });
 
@@ -44,7 +44,7 @@ test.describe('with requests routed', () => {
 
 	test('signing out with unsynced changes warns first', async ({ page }) => {
 		await page.route('**/api/sync/**', (route) => route.abort());
-		await makePlan(page);
+		await makeSketch(page);
 		await page.getByRole('button', { name: 'Sign out' }).click();
 		const dialog = page.getByRole('dialog');
 		await expect(dialog).toContainText(
@@ -52,7 +52,7 @@ test.describe('with requests routed', () => {
 		);
 		await dialog.getByRole('button', { name: 'Cancel' }).click();
 		await expect(page.getByRole('heading', { level: 1, name: 'Match Sketch' })).toBeVisible();
-		await expect(plansOn(page)).toHaveCount(1);
+		await expect(sketchesOn(page)).toHaveCount(1);
 
 		await page.getByRole('button', { name: 'Sign out' }).click();
 		await page.getByRole('dialog').getByRole('button', { name: 'Sign out anyway' }).click();

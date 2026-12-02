@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { depthMapFor } from '#lib/geometry/depth-map.js';
 	import { scaleBar } from '#lib/geometry/grid.js';
-	import type { PlanRecord } from '#lib/store/records.js';
+	import type { SketchRecord } from '#lib/store/records.js';
 	import type { PrintPage, TextBlock } from './layout.js';
 	import { PRINT_FONT } from './measure.js';
 	import { PRINT_SYMBOL_PX } from './page.js';
@@ -9,14 +9,14 @@
 	import { qrModules, qrPath } from './qr.js';
 
 	/** One printed page as a single SVG, styled only with attributes (it is also the PDF page). */
-	let { page, plan }: { page: PrintPage; plan: PlanRecord } = $props();
+	let { page, sketch }: { page: PrintPage; sketch: SketchRecord } = $props();
 
 	const INK = '#1c1c1a';
 	const w = $derived(page.size.width);
 	const h = $derived(page.size.height);
-	const doc = $derived(plan.document);
-	const canvas = $derived({ widthFt: plan.widthFt, depthFt: plan.depthFt });
-	const depth = $derived(depthMapFor(doc.scaleBreaks, plan.depthFt));
+	const doc = $derived(sketch.document);
+	const canvas = $derived({ widthFt: sketch.widthFt, depthFt: sketch.depthFt });
+	const depth = $derived(depthMapFor(doc.scaleBreaks, sketch.depthFt));
 	const symbolPx = $derived(PRINT_SYMBOL_PX[doc.display.symbolSize]);
 	const full = $derived(page.kind === 'stage');
 </script>
@@ -140,7 +140,15 @@
 			stroke={INK}
 			stroke-width="1.5"
 		/>
-		<PrintDiagram {doc} {canvas} unit={plan.unit} area={d} {symbolPx} {depth} tiles={page.tiles} />
+		<PrintDiagram
+			{doc}
+			{canvas}
+			unit={sketch.unit}
+			area={d}
+			{symbolPx}
+			{depth}
+			tiles={page.tiles}
+		/>
 		{#each page.facts as f (f.label)}
 			<rect
 				x={f.box.x}
@@ -195,10 +203,10 @@
 			stroke={INK}
 			stroke-width="1.5"
 		/>
-		<PrintDiagram {doc} {canvas} unit={plan.unit} area={d} view={page.tile} {symbolPx} {depth} />
+		<PrintDiagram {doc} {canvas} unit={sketch.unit} area={d} view={page.tile} {symbolPx} {depth} />
 		<!-- Tiles fill their frame, so the scale bar and downrange arrow sit in the header. -->
 		{@const r = page.header.rect}
-		{@const bar = scaleBar(d.width / page.tile.width, plan.unit, 110)}
+		{@const bar = scaleBar(d.width / page.tile.width, sketch.unit, 110)}
 		<g data-print-scalebar transform="translate({r.x + r.width - 120 - bar.px} {r.y + 20})">
 			<path d="M0 0H{bar.px}M0 -5V0M{bar.px} -5V0" fill="none" stroke={INK} stroke-width="1.5" />
 			<text x="0" y="-8" font-family={PRINT_FONT} font-size="9" fill={INK}>{bar.label}</text>

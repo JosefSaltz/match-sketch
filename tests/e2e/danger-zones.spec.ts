@@ -1,6 +1,6 @@
 import { type Locator, type Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { bayPoint, createCanvas, createPlanFromCanvas, dragFromPalette } from './helpers';
+import { bayPoint, createCanvas, createSketchFromCanvas, dragFromPalette } from './helpers';
 
 const NAMES: Record<string, string> = {
 	'steel-static': 'Static steel',
@@ -39,7 +39,7 @@ const fan = (page: Page) => page.getByTestId('danger-fan');
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Danger bay', width: '40', depth: '50', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Danger bay');
+	await createSketchFromCanvas(page, 'Danger bay');
 });
 
 test('no zones until a toggle is on', async ({ page }) => {
@@ -136,7 +136,7 @@ test('zones follow a dragged target', async ({ page }) => {
 	await expect(path).not.toHaveAttribute('d', original);
 });
 
-test('toggles are not saved with the plan', async ({ page }) => {
+test('toggles are not saved with the sketch', async ({ page }) => {
 	await place(page, 'steel-static', 0.5, 0.3);
 	await setLayer(page, 'AR 385-63 splash', true);
 	await expect(splash(page)).toHaveCount(1);

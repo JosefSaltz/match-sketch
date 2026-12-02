@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Step } from './plan';
+import type { Step } from './sketch';
 import { displaySteps, procedureText, stepsFromText } from './procedure';
 
 const ids = (steps: Step[]) => steps.map((s) => s.id);

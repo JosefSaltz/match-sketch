@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyDraft } from '../draft/apply';
-import { emptyPlanDocument, type PlanDocument } from '../model/plan';
+import { emptySketchDocument, type SketchDocument } from '../model/sketch';
 import { stepsFromText } from '../model/procedure';
 import { deleteItems } from './ops';
 import { markObjects, pruneMarks, setStepArrows } from './walkthrough';
@@ -9,8 +9,8 @@ const popper = crypto.randomUUID();
 const box = crypto.randomUUID();
 const arrow = crypto.randomUUID();
 
-function stage(): PlanDocument {
-	const d = emptyPlanDocument();
+function stage(): SketchDocument {
+	const d = emptySketchDocument();
 	return {
 		...d,
 		brief: { ...d.brief, steps: stepsFromText([], 'Start in the box\nEngage the popper') },
@@ -29,7 +29,7 @@ function stage(): PlanDocument {
 	};
 }
 
-const marks = (doc: PlanDocument, i: number) => doc.brief.steps[i].marks;
+const marks = (doc: SketchDocument, i: number) => doc.brief.steps[i].marks;
 
 describe('marking objects in steps', () => {
 	it('gives an object one meaning per step, the latest', () => {
@@ -65,7 +65,7 @@ describe('marking objects in steps', () => {
 });
 
 describe('marks follow what they point at (Review Focus #3)', () => {
-	function marked(): PlanDocument {
+	function marked(): SketchDocument {
 		const doc = stage();
 		const [one, two] = doc.brief.steps;
 		const next = markObjects(doc, one.id, [box], 'start');

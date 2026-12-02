@@ -1,4 +1,4 @@
-import type { ScaleBreak } from '../model/plan';
+import type { ScaleBreak } from '../model/sketch';
 
 /**
  * A scale break (spec §7.4, variant C): true depth from `fromFt` to `toFt` (the end of the bay)
@@ -9,7 +9,7 @@ export type DepthMap = { fromFt: number; toFt: number; drawnFt: number };
 /** How deep the squeezed strip is drawn: 25 yd, or less for a shorter far zone. */
 export const SQUEEZED_DRAWN_FT = 75;
 
-/** The plan's break as a depth map, or `null` when there is none (or it can't apply). */
+/** The sketch's break as a depth map, or `null` when there is none (or it can't apply). */
 export function depthMapFor(breaks: ScaleBreak[], depthFt: number): DepthMap | null {
 	const b = breaks[0];
 	if (!b || !(b.fromFt > 0) || !(b.fromFt < depthFt)) return null;

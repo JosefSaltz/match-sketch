@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPlanDocument, type Annotation, type PlanDocument } from '../model/plan';
+import { emptySketchDocument, type Annotation, type SketchDocument } from '../model/sketch';
 import {
 	addAnnotation,
 	anchorAt,
@@ -20,8 +20,8 @@ const measure: Annotation = {
 	from: { kind: 'object', objectId },
 	to: { kind: 'point', x: 3, y: 4 }
 };
-const doc: PlanDocument = {
-	...emptyPlanDocument(),
+const doc: SketchDocument = {
+	...emptySketchDocument(),
 	objects: [{ id: objectId, symbolId: 'popper', x: 0, y: 0, rotation: 0, z: 0 }],
 	annotations: [text, measure]
 };

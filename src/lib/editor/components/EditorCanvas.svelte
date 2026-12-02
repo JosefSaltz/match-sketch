@@ -18,7 +18,7 @@
 	import ObjectView from './ObjectView.svelte';
 	import ScaleBar from './ScaleBar.svelte';
 	import SelectionOverlay from './SelectionOverlay.svelte';
-	import { SYMBOL_PX } from '#lib/model/plan.js';
+	import { SYMBOL_PX } from '#lib/model/sketch.js';
 	import StepHighlights from '#lib/walkthrough/StepHighlights.svelte';
 
 	let { editor }: { editor: EditorState } = $props();

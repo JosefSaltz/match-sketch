@@ -1,11 +1,11 @@
 import { expect, test } from './fixtures';
 import type { Page } from '@playwright/test';
-import { createCanvas, createPlanFromCanvas, type Point } from './helpers';
+import { createCanvas, createSketchFromCanvas, type Point } from './helpers';
 
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 });
 
 test.describe('phone', () => {

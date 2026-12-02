@@ -4,8 +4,8 @@ import { SHARE_TOKEN } from '../model/share';
 import { createCanvas } from './canvases';
 import { createDb, type MatchSketchDB } from './db';
 import { createMatch, getMatch } from './matches';
-import { createPlan, getPlan } from './plans';
-import { nextShare, saveMatchShare, savePlanShare } from './share';
+import { createSketch, getSketch } from './sketches';
+import { nextShare, saveMatchShare, saveSketchShare } from './share';
 
 let db: MatchSketchDB;
 beforeEach(() => {
@@ -36,15 +36,15 @@ describe('nextShare', () => {
 });
 
 describe('saving a share', () => {
-	it('marks the plan for sync and says which version it replaced', async () => {
+	it('marks the sketch for sync and says which version it replaced', async () => {
 		const bay = await createCanvas(db, { name: 'Bay', widthFt: 90, depthFt: 60, unit: 'yd' });
-		const plan = await createPlan(db, { canvas: bay, sourceCanvasId: bay.id });
-		await db.sketches.update(plan.id, { dirty: 0 });
+		const sketch = await createSketch(db, { canvas: bay, sourceCanvasId: bay.id });
+		await db.sketches.update(sketch.id, { dirty: 0 });
 		const share = nextShare(null, 'on');
-		const result = await savePlanShare(db, plan.id, share);
-		expect(await getPlan(db, plan.id)).toMatchObject({ share, dirty: 1 });
-		expect(result?.replaced).toBe(plan.updatedAt);
-		expect(result!.saved.updatedAt > plan.updatedAt).toBe(true);
+		const result = await saveSketchShare(db, sketch.id, share);
+		expect(await getSketch(db, sketch.id)).toMatchObject({ share, dirty: 1 });
+		expect(result?.replaced).toBe(sketch.updatedAt);
+		expect(result!.saved.updatedAt > sketch.updatedAt).toBe(true);
 	});
 
 	it('marks the match for sync', async () => {

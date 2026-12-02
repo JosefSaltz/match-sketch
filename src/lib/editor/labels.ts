@@ -1,5 +1,5 @@
 import type { CatalogEntry } from '../catalog/index';
-import type { PlanObject } from '../model/plan';
+import type { SketchObject } from '../model/sketch';
 
 /** A, B, …, Z, AA, AB, … (bijective base 26). */
 function lettersToNumber(s: string): number | null {
@@ -24,7 +24,7 @@ function numberToLetters(n: number): string {
  * Uses the highest existing value + 1 among objects of the same symbol. Undefined if the entry
  * has no auto label.
  */
-export function nextLabel(objects: PlanObject[], entry: CatalogEntry): string | undefined {
+export function nextLabel(objects: SketchObject[], entry: CatalogEntry): string | undefined {
 	const auto = entry.autoLabel;
 	if (!auto) return undefined;
 	let max = 0;

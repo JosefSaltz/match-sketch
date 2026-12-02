@@ -1,11 +1,11 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { emptyPlanDocument } from '../model/plan';
+import { emptySketchDocument } from '../model/sketch';
 import { createCanvas, updateCanvas } from '../store/canvases';
 import { createDb, type MatchSketchDB } from '../store/db';
 import { createMatch, updateMatch } from '../store/matches';
 import { MatchInputSchema } from '../store/records';
-import { createPlan, deletePlan, getPlan, savePlanDocument } from '../store/plans';
+import { createSketch, deleteSketch, getSketch, saveSketchDocument } from '../store/sketches';
 import {
 	getSetting,
 	setSetting,
@@ -76,35 +76,35 @@ beforeEach(() => {
 	server = new FakeServer();
 });
 
-async function namedPlan(name: string) {
-	const plan = await createPlan(db, { canvas: bay, sourceCanvasId: null });
-	const document = emptyPlanDocument();
+async function namedSketch(name: string) {
+	const sketch = await createSketch(db, { canvas: bay, sourceCanvasId: null });
+	const document = emptySketchDocument();
 	document.brief.stageName = name;
-	return savePlanDocument(db, plan.id, document);
+	return saveSketchDocument(db, sketch.id, document);
 }
 
 describe('syncOnce: push', () => {
-	it('pushes a new plan and marks it clean at version 1', async () => {
-		const plan = await namedPlan('Bay drill');
+	it('pushes a new sketch and marks it clean at version 1', async () => {
+		const sketch = await namedSketch('Bay drill');
 		const outcome = await syncOnce(db, server, () => at);
 		expect(outcome.pushed).toBe(1);
-		expect(await getPlan(db, plan.id)).toMatchObject({ version: 1, dirty: 0 });
-		expect(server.rows.get(plan.id)?.record).toMatchObject({ table: 'sketches', version: 1 });
+		expect(await getSketch(db, sketch.id)).toMatchObject({ version: 1, dirty: 0 });
+		expect(server.rows.get(sketch.id)?.record).toMatchObject({ table: 'sketches', version: 1 });
 	});
 
 	it('keeps an edit made while its push is in flight (Review Focus #2)', async () => {
-		const plan = await namedPlan('First');
+		const sketch = await namedSketch('First');
 		server.beforeAnswer = async () => {
 			server.beforeAnswer = null;
-			const edited = emptyPlanDocument();
+			const edited = emptySketchDocument();
 			edited.brief.stageName = 'Second';
-			await savePlanDocument(db, plan.id, edited);
+			await saveSketchDocument(db, sketch.id, edited);
 		};
 		await syncOnce(db, server, () => at);
-		expect(await getPlan(db, plan.id)).toMatchObject({ version: 1, dirty: 1 });
+		expect(await getSketch(db, sketch.id)).toMatchObject({ version: 1, dirty: 1 });
 		await syncOnce(db, server, () => at);
-		expect(await getPlan(db, plan.id)).toMatchObject({ version: 2, dirty: 0 });
-		const record = server.rows.get(plan.id)?.record;
+		expect(await getSketch(db, sketch.id)).toMatchObject({ version: 2, dirty: 0 });
+		const record = server.rows.get(sketch.id)?.record;
 		expect(record?.table === 'sketches' && record.document).toMatchObject({
 			brief: { stageName: 'Second' }
 		});
@@ -119,13 +119,13 @@ describe('syncOnce: batches', () => {
 			pull: (cursor) => server.pull(cursor)
 		};
 		for (const name of ['Big 1', 'Big 2', 'Big 3']) {
-			const plan = await createPlan(db, { canvas: bay, sourceCanvasId: null });
-			const document = emptyPlanDocument();
+			const sketch = await createSketch(db, { canvas: bay, sourceCanvasId: null });
+			const document = emptySketchDocument();
 			document.brief.stageName = name;
 			document.brief.notes = [
 				{ id: crypto.randomUUID(), title: 'Notes', body: 'x'.repeat(150_000) }
 			];
-			await savePlanDocument(db, plan.id, document);
+			await saveSketchDocument(db, sketch.id, document);
 		}
 		const outcome = await syncOnce(db, counting, () => at);
 		expect(outcome.pushed).toBe(3);
@@ -134,27 +134,33 @@ describe('syncOnce: batches', () => {
 });
 
 describe('syncOnce: conflicts', () => {
-	it("keeps the server's plan and saves this device's version as a conflicted copy", async () => {
-		const plan = await namedPlan('Bay drill');
+	it("keeps the server's sketch and saves this device's version as a conflicted copy", async () => {
+		const sketch = await namedSketch('Bay drill');
 		await syncOnce(db, server, () => at);
-		const theirs = server.rows.get(plan.id)!.record as Extract<ServerRecord, { table: 'sketches' }>;
+		const theirs = server.rows.get(sketch.id)!.record as Extract<
+			ServerRecord,
+			{ table: 'sketches' }
+		>;
 		server.edit({
 			...theirs,
-			document: { ...emptyPlanDocument(), brief: { ...emptyPlanDocument().brief, stageName: 'B' } }
+			document: {
+				...emptySketchDocument(),
+				brief: { ...emptySketchDocument().brief, stageName: 'B' }
+			}
 		} as WireRecord);
-		const mine = emptyPlanDocument();
+		const mine = emptySketchDocument();
 		mine.brief.stageName = 'A';
-		await savePlanDocument(db, plan.id, mine);
+		await saveSketchDocument(db, sketch.id, mine);
 
 		const outcome = await syncOnce(db, server, () => at);
 
-		expect(await getPlan(db, plan.id)).toMatchObject({
+		expect(await getSketch(db, sketch.id)).toMatchObject({
 			version: 2,
 			dirty: 0,
 			document: { brief: { stageName: 'B' } }
 		});
 		expect(outcome.conflicts).toHaveLength(1);
-		const copy = await getPlan(db, outcome.conflicts[0].id);
+		const copy = await getSketch(db, outcome.conflicts[0].id);
 		expect(copy?.document.brief.stageName).toBe('A (conflicted copy, Nov 22 3:04 PM)');
 		// The copy is a new record; it goes up on the next sync.
 		expect(copy).toMatchObject({ version: 0, dirty: 1 });
@@ -162,23 +168,23 @@ describe('syncOnce: conflicts', () => {
 	});
 
 	it('reports the record a conflict replaced, so an open editor shows the new version', async () => {
-		const plan = await namedPlan('Open in the editor');
+		const sketch = await namedSketch('Open in the editor');
 		await syncOnce(db, server, () => at);
-		server.edit(server.rows.get(plan.id)!.record as WireRecord);
-		await savePlanDocument(db, plan.id, emptyPlanDocument());
+		server.edit(server.rows.get(sketch.id)!.record as WireRecord);
+		await saveSketchDocument(db, sketch.id, emptySketchDocument());
 		const outcome = await syncOnce(db, server, () => at);
-		expect(outcome.changed).toContainEqual({ table: 'sketches', id: plan.id });
+		expect(outcome.changed).toContainEqual({ table: 'sketches', id: sketch.id });
 	});
 
-	it('gives conflicted plan and match copies no share link (Review Focus #1)', async () => {
+	it('gives conflicted sketch and match copies no share link (Review Focus #1)', async () => {
 		const share = { id: 'AbCdEfGhIjKlMnOpQrStUv', on: true };
-		const plan = await namedPlan('Shared stage');
+		const sketch = await namedSketch('Shared stage');
 		const match = await createMatch(db, { name: 'SOF', date: '2026-05-02' });
-		await db.sketches.update(plan.id, { share });
+		await db.sketches.update(sketch.id, { share });
 		await db.matches.update(match.id, { share: { ...share, id: 'BbCdEfGhIjKlMnOpQrStUv' } });
 		await syncOnce(db, server, () => at);
-		for (const id of [plan.id, match.id]) server.edit(server.rows.get(id)!.record as WireRecord);
-		await savePlanDocument(db, plan.id, emptyPlanDocument());
+		for (const id of [sketch.id, match.id]) server.edit(server.rows.get(id)!.record as WireRecord);
+		await saveSketchDocument(db, sketch.id, emptySketchDocument());
 		await updateMatch(db, match.id, { name: 'SOF Day 2', date: '2026-05-02' });
 
 		const outcome = await syncOnce(db, server, () => at);
@@ -190,7 +196,7 @@ describe('syncOnce: conflicts', () => {
 			)
 		);
 		expect(copies.map((c) => c?.share)).toEqual([null, null]);
-		expect((await db.sketches.get(plan.id))?.share).toEqual(share);
+		expect((await db.sketches.get(sketch.id))?.share).toEqual(share);
 	});
 
 	it('names conflicted canvas and match copies the same way', async () => {
@@ -226,42 +232,42 @@ describe('syncOnce: conflicts', () => {
 
 describe('syncOnce: pull', () => {
 	it('applies records from other devices, keeps deletions, and stores the cursor', async () => {
-		const plan = await namedPlan('Shared');
+		const sketch = await namedSketch('Shared');
 		await syncOnce(db, server, () => at);
-		const record = server.rows.get(plan.id)!.record as WireRecord;
+		const record = server.rows.get(sketch.id)!.record as WireRecord;
 		server.edit({ ...record, deletedAt: '2026-11-22T16:00:00.000Z' });
 		const outcome = await syncOnce(db, server, () => at);
 		expect(outcome.pulled).toBeGreaterThan(0);
-		expect(await getPlan(db, plan.id)).toBeUndefined(); // deleted
+		expect(await getSketch(db, sketch.id)).toBeUndefined(); // deleted
 		expect(Number(await getSetting(db, SYNC_CURSOR))).toBe(server.seq);
 	});
 
 	it("does not report this device's own pushes as changes", async () => {
-		await namedPlan('Mine');
+		await namedSketch('Mine');
 		const outcome = await syncOnce(db, server, () => at);
 		expect(outcome.pushed).toBe(1);
 		expect(outcome.changed).toEqual([]);
 	});
 
 	it('does not overwrite a record with local changes', async () => {
-		const plan = await namedPlan('Local');
+		const sketch = await namedSketch('Local');
 		await syncOnce(db, server, () => at);
-		const local = emptyPlanDocument();
+		const local = emptySketchDocument();
 		local.brief.stageName = 'Still local';
-		await savePlanDocument(db, plan.id, local);
+		await saveSketchDocument(db, sketch.id, local);
 		// A pull on its own (no push) must leave the dirty record alone.
-		server.edit(server.rows.get(plan.id)!.record as WireRecord);
+		server.edit(server.rows.get(sketch.id)!.record as WireRecord);
 		const page = await server.pull(0);
 		const { applyPulled } = await import('./engine');
 		for (const record of page.records) await applyPulled(db, record);
-		expect((await getPlan(db, plan.id))?.document.brief.stageName).toBe('Still local');
+		expect((await getSketch(db, sketch.id))?.document.brief.stageName).toBe('Still local');
 	});
 
-	it('leaves a plan from a newer app alone and asks for a reload', async () => {
-		const plan = await namedPlan('Future');
+	it('leaves a sketch from a newer app alone and asks for a reload', async () => {
+		const sketch = await namedSketch('Future');
 		await syncOnce(db, server, () => at);
-		const record = server.rows.get(plan.id)!.record;
-		server.rows.set(plan.id, {
+		const record = server.rows.get(sketch.id)!.record;
+		server.rows.set(sketch.id, {
 			record: {
 				...record,
 				version: 2,
@@ -272,15 +278,15 @@ describe('syncOnce: pull', () => {
 		});
 		const outcome = await syncOnce(db, server, () => at);
 		expect(outcome.needsReload).toBe(true);
-		expect((await getPlan(db, plan.id))?.version).toBe(1);
+		expect((await getSketch(db, sketch.id))?.version).toBe(1);
 		expect(Number(await getSetting(db, SYNC_CURSOR))).toBe(server.seq);
 	});
 
-	it('makes no conflicted copy against a plan from a newer app, and keeps the local edit', async () => {
-		const plan = await namedPlan('Mine');
+	it('makes no conflicted copy against a sketch from a newer app, and keeps the local edit', async () => {
+		const sketch = await namedSketch('Mine');
 		await syncOnce(db, server, () => at);
-		const record = server.rows.get(plan.id)!.record;
-		server.rows.set(plan.id, {
+		const record = server.rows.get(sketch.id)!.record;
+		server.rows.set(sketch.id, {
 			record: {
 				...record,
 				version: 2,
@@ -289,35 +295,35 @@ describe('syncOnce: pull', () => {
 			} as ServerRecord,
 			seq: ++server.seq
 		});
-		const edit = emptyPlanDocument();
+		const edit = emptySketchDocument();
 		edit.brief.stageName = 'Mine, edited';
-		await savePlanDocument(db, plan.id, edit);
+		await saveSketchDocument(db, sketch.id, edit);
 		const outcome = await syncOnce(db, server, () => at);
 		expect(outcome.needsReload).toBe(true);
 		expect(outcome.conflicts).toEqual([]);
 		expect(await db.sketches.count()).toBe(1);
-		expect(await getPlan(db, plan.id)).toMatchObject({
+		expect(await getSketch(db, sketch.id)).toMatchObject({
 			dirty: 1,
 			document: { brief: { stageName: 'Mine, edited' } }
 		});
 	});
 
-	it('pulls everything again after the app learns a newer plan schema', async () => {
-		const plan = await namedPlan('Old app skipped me');
+	it('pulls everything again after the app learns a newer sketch schema', async () => {
+		const sketch = await namedSketch('Old app skipped me');
 		await syncOnce(db, server, () => at);
 		expect(Number(await getSetting(db, SYNC_CURSOR))).toBe(server.seq);
 		// The cursor was stored by an app that understood an older schema.
 		await setSetting(db, SYNC_CURSOR_SCHEMA, '0');
-		await db.sketches.delete(plan.id);
+		await db.sketches.delete(sketch.id);
 		await syncOnce(db, server, () => at);
-		expect(await getPlan(db, plan.id)).toBeDefined();
+		expect(await getSketch(db, sketch.id)).toBeDefined();
 	});
 
 	it('pushes a deletion', async () => {
-		const plan = await namedPlan('Gone');
+		const sketch = await namedSketch('Gone');
 		await syncOnce(db, server, () => at);
-		await deletePlan(db, plan.id);
+		await deleteSketch(db, sketch.id);
 		await syncOnce(db, server, () => at);
-		expect(server.rows.get(plan.id)?.record.deletedAt).not.toBeNull();
+		expect(server.rows.get(sketch.id)?.record.deletedAt).not.toBeNull();
 	});
 });

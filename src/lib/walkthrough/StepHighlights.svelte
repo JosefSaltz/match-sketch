@@ -5,17 +5,17 @@
 	import { resolveAnchor } from '#lib/editor/annotations.js';
 	import { localBox, rotatedBounds } from '#lib/editor/object-geometry.js';
 	import { worldToScreen, type Viewport } from '#lib/geometry/viewport.js';
-	import type { Mark, PlanDocument, Step } from '#lib/model/plan.js';
+	import type { Mark, SketchDocument, Step } from '#lib/model/sketch.js';
 	import MeaningBadge from './MeaningBadge.svelte';
 	import { MEANING_STYLES } from './meanings.js';
 
 	/**
-	 * A walkthrough step's highlights over a drawn plan (spec §7.10): a ring in the meaning's color
+	 * A walkthrough step's highlights over a drawn sketch (spec §7.10): a ring in the meaning's color
 	 * around each marked object, with its badge at the upper right. With `arrows`, the step's arrows
 	 * are traced over in ink too (the print diagram draws them itself). SVG attributes only.
 	 */
 	type Props = {
-		doc: PlanDocument;
+		doc: SketchDocument;
 		step: Step;
 		viewport: Viewport;
 		symbolPx: number;

@@ -8,11 +8,11 @@ test('on a laptop the actions sit in one row, even with a long email', async ({ 
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto('/');
 	const bar = page.getByRole('banner');
-	const newPlan = bar.getByRole('link', { name: 'New sketch' });
+	const newSketch = bar.getByRole('link', { name: 'New sketch' });
 	const signOut = bar.getByRole('button', { name: 'Sign out' });
-	await expect(newPlan).toBeVisible();
+	await expect(newSketch).toBeVisible();
 	await expect(menuButton(page)).toHaveCount(0);
-	expect((await signOut.boundingBox())!.y).toBeCloseTo((await newPlan.boundingBox())!.y, 0);
+	expect((await signOut.boundingBox())!.y).toBeCloseTo((await newSketch.boundingBox())!.y, 0);
 });
 
 test.describe('phone', () => {

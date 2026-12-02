@@ -10,7 +10,7 @@
 	import type { CanvasSize, Point } from '#lib/geometry/types.js';
 	import { formatLength, formatNumber, toFeet, type LengthUnit } from '#lib/geometry/units.js';
 	import { worldToScreen, type Viewport } from '#lib/geometry/viewport.js';
-	import type { LinkAnnotation, PlanDocument, PlanObject, Step } from '#lib/model/plan.js';
+	import type { LinkAnnotation, SketchDocument, SketchObject, Step } from '#lib/model/sketch.js';
 	import StepHighlights from '#lib/walkthrough/StepHighlights.svelte';
 	import type { Rect } from './layout.js';
 	import { markupFor } from './symbol-markup.js';
@@ -22,7 +22,7 @@
 	 * `area`, leaving room for the downrange arrow above and the scale bar below.
 	 */
 	type Props = {
-		doc: PlanDocument;
+		doc: SketchDocument;
 		canvas: CanvasSize;
 		unit: LengthUnit;
 		area: Rect;
@@ -95,7 +95,7 @@
 	});
 
 	/**
-	 * The plan's grid choice: off; a light grid every 5 yd (or 10 ft), coarser when it would be
+	 * The sketch's grid choice: off; a light grid every 5 yd (or 10 ft), coarser when it would be
 	 * denser than 10 px; or guide lines every N ft, darker, with distance labels on the left.
 	 */
 	const choice = $derived(gridChoice(doc.display));
@@ -149,7 +149,7 @@
 	/** Opacity of an object or arrow in the step: full when it is part of it. */
 	const fade = (inStep: boolean) => (focused && !inStep ? FADED : undefined);
 	/** Copies drawn behind the front glyph when one object stands for several targets. */
-	function cluster(obj: PlanObject, box: { width: number; height: number }) {
+	function cluster(obj: SketchObject, box: { width: number; height: number }) {
 		const count = obj.count ?? 1;
 		return count > 1
 			? Array.from({ length: Math.min(count - 1, 2) }, (_, i) => {

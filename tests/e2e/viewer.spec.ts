@@ -4,7 +4,7 @@ import {
 	bayPoint,
 	createCanvas,
 	createMatch,
-	createPlanFromCanvas,
+	createSketchFromCanvas,
 	dragFromPalette
 } from './helpers';
 import { pushed, synced } from './support/devices';
@@ -41,7 +41,7 @@ async function stranger(browser: Browser, baseURL: string) {
 async function sharedStage(page: Page) {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay 4', width: '30', depth: '20', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay 4');
+	await createSketchFromCanvas(page, 'Bay 4');
 	await fillBrief(page, {
 		'Stage name': 'Bunker Down',
 		'Start position': 'Standing in box A',

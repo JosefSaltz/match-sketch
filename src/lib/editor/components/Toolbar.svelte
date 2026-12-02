@@ -9,7 +9,7 @@
 	import { zoneUnit } from '#lib/safety/zone-unit.svelte.js';
 	import type { SnapSetting } from '#lib/geometry/snap.js';
 	import { formatDimensions } from '#lib/geometry/units.js';
-	import type { SymbolSize } from '#lib/model/plan.js';
+	import type { SymbolSize } from '#lib/model/sketch.js';
 	import { syncState } from '#lib/sync/loop.svelte.js';
 	import SyncStatus from '#lib/sync/SyncStatus.svelte';
 	import ThemePicker from '#lib/theme/ThemePicker.svelte';
@@ -115,7 +115,7 @@
 			{editor.title}
 		</span>
 		<span class="truncate font-display text-xs tracking-wide uppercase text-outline-sm">
-			{formatDimensions(editor.canvas.widthFt, editor.canvas.depthFt, editor.plan.unit)}
+			{formatDimensions(editor.canvas.widthFt, editor.canvas.depthFt, editor.sketch.unit)}
 		</span>
 	</div>
 	<div class="flex items-center gap-2" role="group" aria-label="History">
@@ -247,7 +247,7 @@
 				>
 					<option value="off">Off</option>
 					<option value="fine">Fine</option>
-					{#each guideOptions(editor.plan.unit) as o (o.ft)}
+					{#each guideOptions(editor.sketch.unit) as o (o.ft)}
 						<option value={String(o.ft)}>{o.label}</option>
 					{/each}
 				</select>
@@ -357,7 +357,7 @@
 			<Button class="max-lg:w-full" onclick={from(() => (sharing = true))}>Share</Button>
 			<Button
 				class="max-lg:w-full"
-				href={resolve('/(app)/sketches/[id]/print', { id: editor.plan.id })}
+				href={resolve('/(app)/sketches/[id]/print', { id: editor.sketch.id })}
 			>
 				Print
 			</Button>
@@ -392,7 +392,7 @@
 	<PresentDialog
 		doc={editor.doc}
 		canvas={editor.canvas}
-		unit={editor.plan.unit}
+		unit={editor.sketch.unit}
 		depth={editor.depth}
 		title={editor.title}
 		onclose={() => (presenting = false)}

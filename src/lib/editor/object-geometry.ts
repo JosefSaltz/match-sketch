@@ -1,5 +1,5 @@
 import type { CatalogEntry } from '../catalog/index';
-import type { PlanObject } from '../model/plan';
+import type { SketchObject } from '../model/sketch';
 
 /** An axis-aligned box in screen px. */
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -10,7 +10,7 @@ export type Rect = { x: number; y: number; width: number; height: number };
  * Footprints are drawn to scale around their center.
  */
 export function localBox(
-	obj: PlanObject,
+	obj: SketchObject,
 	entry: CatalogEntry | undefined,
 	scale: number,
 	symbolPx: number

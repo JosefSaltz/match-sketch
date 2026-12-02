@@ -32,7 +32,7 @@ async function createOwner(): Promise<string> {
 function row(ownerId: string, overrides: Partial<DraftLogRow> = {}): DraftLogRow {
 	return {
 		ownerId,
-		planId: crypto.randomUUID(),
+		sketchId: crypto.randomUUID(),
 		model: 'claude-opus-5-5',
 		status: 'ok',
 		inputTokens: 1000,
@@ -90,7 +90,7 @@ describe('draft limits', () => {
 	const reserve = (ownerId: string, over: Partial<{ cap: number; ceilingUsd: number }> = {}) =>
 		reserveDraft(db, {
 			ownerId,
-			planId: crypto.randomUUID(),
+			sketchId: crypto.randomUUID(),
 			request: {},
 			cap: 20,
 			ceilingUsd: 1e9,

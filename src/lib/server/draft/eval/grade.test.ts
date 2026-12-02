@@ -6,7 +6,7 @@ import { gradeDraft } from './grade';
 const theCase: EvalCase = {
 	name: 'test stage',
 	request: {
-		planId: '00000000-0000-4000-8000-000000000000',
+		sketchId: '00000000-0000-4000-8000-000000000000',
 		description: 'From SA-1 engage the poppers; from SA-2 the static steel.',
 		brief: {
 			matchName: '',

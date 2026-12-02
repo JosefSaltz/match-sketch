@@ -8,7 +8,7 @@ import {
 	reorder
 } from './ops';
 import { getEntry } from '../catalog/index';
-import { emptyPlanDocument, type Annotation, type PlanDocument } from '../model/plan';
+import { emptySketchDocument, type Annotation, type SketchDocument } from '../model/sketch';
 
 const canvas = { widthFt: 150, depthFt: 75 };
 const popper = getEntry('popper')!;
@@ -17,7 +17,7 @@ const sa = getEntry('shooting-position')!;
 
 describe('addObject', () => {
 	it('snaps, defaults rotation/count/z and returns the new id', () => {
-		const a = addObject(emptyPlanDocument(), popper, { x: 10.4, y: 20.6 }, canvas, 1);
+		const a = addObject(emptySketchDocument(), popper, { x: 10.4, y: 20.6 }, canvas, 1);
 		expect(a.doc.objects[0]).toMatchObject({
 			id: a.id,
 			symbolId: 'popper',
@@ -31,7 +31,7 @@ describe('addObject', () => {
 
 	it('gives footprints their default size', () => {
 		expect(
-			addObject(emptyPlanDocument(), wall, { x: 5, y: 5 }, canvas, null).doc.objects[0]
+			addObject(emptySketchDocument(), wall, { x: 5, y: 5 }, canvas, null).doc.objects[0]
 		).toMatchObject({
 			widthFt: 8,
 			depthFt: 0.5
@@ -39,14 +39,14 @@ describe('addObject', () => {
 	});
 
 	it('auto-labels shooting positions in sequence', () => {
-		const s1 = addObject(emptyPlanDocument(), sa, { x: 1, y: 1 }, canvas, null);
+		const s1 = addObject(emptySketchDocument(), sa, { x: 1, y: 1 }, canvas, null);
 		const s2 = addObject(s1.doc, sa, { x: 2, y: 1 }, canvas, null);
 		expect(s2.doc.objects.map((o) => o.label)).toEqual(['SA-1', 'SA-2']);
 	});
 
 	it('clamps placement inside the bay', () => {
 		expect(
-			addObject(emptyPlanDocument(), popper, { x: -5, y: 200 }, canvas, null).doc.objects[0]
+			addObject(emptySketchDocument(), popper, { x: -5, y: 200 }, canvas, null).doc.objects[0]
 		).toMatchObject({
 			x: 0,
 			y: 75
@@ -55,8 +55,8 @@ describe('addObject', () => {
 });
 
 describe('editing objects', () => {
-	const a = addObject(emptyPlanDocument(), popper, { x: 10.4, y: 20.6 }, canvas, 1);
-	const s1 = addObject(emptyPlanDocument(), sa, { x: 1, y: 1 }, canvas, null);
+	const a = addObject(emptySketchDocument(), popper, { x: 10.4, y: 20.6 }, canvas, 1);
+	const s1 = addObject(emptySketchDocument(), sa, { x: 1, y: 1 }, canvas, null);
 	const s2 = addObject(s1.doc, sa, { x: 2, y: 1 }, canvas, null);
 
 	it('moves without mutating the input, clamped to the bay', () => {
@@ -93,7 +93,7 @@ describe('editing objects', () => {
 describe('moveItems into an edge', () => {
 	it('stops the whole group at the edge, keeping its spacing', () => {
 		const canvas = { widthFt: 150, depthFt: 75 };
-		let doc = emptyPlanDocument();
+		let doc = emptySketchDocument();
 		const a = addObject(doc, getEntry('barrel')!, { x: 10, y: 10 }, canvas, null);
 		const b = addObject(a.doc, getEntry('barrel')!, { x: 20, y: 10 }, canvas, null);
 		doc = moveItems(b.doc, [a.id, b.id], { x: 200, y: 0 }, canvas);
@@ -103,7 +103,13 @@ describe('moveItems into an edge', () => {
 
 describe('annotations in deleteItems and moveItems', () => {
 	const canvas = { widthFt: 30, depthFt: 30 };
-	const placed = addObject(emptyPlanDocument(), getEntry('barrel')!, { x: 10, y: 5 }, canvas, null);
+	const placed = addObject(
+		emptySketchDocument(),
+		getEntry('barrel')!,
+		{ x: 10, y: 5 },
+		canvas,
+		null
+	);
 	const objectId = placed.id;
 	const text: Annotation = { id: crypto.randomUUID(), type: 'text', x: 2, y: 2, text: 'Note' };
 	const measure: Annotation = {
@@ -112,7 +118,7 @@ describe('annotations in deleteItems and moveItems', () => {
 		from: { kind: 'object', objectId },
 		to: { kind: 'point', x: 20, y: 5 }
 	};
-	const doc: PlanDocument = { ...placed.doc, annotations: [text, measure] };
+	const doc: SketchDocument = { ...placed.doc, annotations: [text, measure] };
 
 	it('deleting an object detaches lines attached to it', () => {
 		const next = deleteItems(doc, [objectId]);

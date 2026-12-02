@@ -8,7 +8,7 @@
 	import { createCanvas, listCanvases } from '#lib/store/canvases.js';
 	import { listMatches } from '#lib/store/matches.js';
 	import { getDb } from '#lib/store/index.js';
-	import { createPlan } from '#lib/store/plans.js';
+	import { createSketch } from '#lib/store/sketches.js';
 	import type { CanvasInput, CanvasRecord, MatchRecord } from '#lib/store/records.js';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
@@ -20,7 +20,7 @@
 
 	let canvases = $state<CanvasRecord[]>([]);
 	let matches = $state<MatchRecord[]>([]);
-	/** The match the new plan joins ('' = none); "New stage" on a match passes `?match=<id>`. */
+	/** The match the new sketch joins ('' = none); "New stage" on a match passes `?match=<id>`. */
 	let matchId = $state('');
 	let loaded = $state(false);
 	let mode = $state<'saved' | 'new'>('new');
@@ -39,31 +39,31 @@
 		loaded = true;
 	});
 
-	async function open(planId: string) {
-		await goto(resolve('/(app)/sketches/[id]', { id: planId }));
+	async function open(sketchId: string) {
+		await goto(resolve('/(app)/sketches/[id]', { id: sketchId }));
 	}
 
 	async function createFromSaved(event: SubmitEvent) {
 		event.preventDefault();
 		const canvas = selected;
 		if (!canvas) return;
-		const plan = await createPlan(getDb(), {
+		const sketch = await createSketch(getDb(), {
 			canvas,
 			sourceCanvasId: canvas.id,
 			matchId: matchId || null
 		});
-		await open(plan.id);
+		await open(sketch.id);
 	}
 
 	async function createFromNew(input: CanvasInput, saveToLibrary: boolean) {
 		const db = getDb();
 		const saved = saveToLibrary ? await createCanvas(db, input) : null;
-		const plan = await createPlan(db, {
+		const sketch = await createSketch(db, {
 			canvas: input,
 			sourceCanvasId: saved?.id ?? null,
 			matchId: matchId || null
 		});
-		await open(plan.id);
+		await open(sketch.id);
 	}
 </script>
 
@@ -90,7 +90,7 @@
 				class="grid gap-5 rounded-xl border-[3px] border-black bg-white p-4 shadow-[3px_3px_0_#000]"
 			>
 				{#if matches.length}
-					<Field label="Match" id="plan-match">
+					<Field label="Match" id="sketch-match">
 						{#snippet children({ id })}
 							<select {id} class={controlClass} bind:value={matchId}>
 								<option value="">No match</option>

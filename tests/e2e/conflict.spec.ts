@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { createCanvas, createPlanFromCanvas } from './helpers';
+import { createCanvas, createSketchFromCanvas } from './helpers';
 import { eventually, otherDevice, pushed, synced, syncStatus } from './support/devices';
 
 const briefField = (page: Page) =>
@@ -12,7 +12,7 @@ async function setStageName(page: Page, name: string) {
 	await briefField(page).blur();
 }
 
-test('a plan edited on two devices at once keeps both versions (Review Focus #1)', async ({
+test('a sketch edited on two devices at once keeps both versions (Review Focus #1)', async ({
 	page,
 	context,
 	browser,
@@ -21,25 +21,25 @@ test('a plan edited on two devices at once keeps both versions (Review Focus #1)
 }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay 4', width: '30', depth: '20', unit: 'Yards' });
-	const planId = await createPlanFromCanvas(page, 'Bay 4');
+	const sketchId = await createSketchFromCanvas(page, 'Bay 4');
 	await setStageName(page, 'Bay drill');
 	await pushed(page);
 
-	// Device B has the plan too.
+	// Device B has the sketch too.
 	const b = await otherDevice(browser, baseURL!, account);
 	const onB = (name: RegExp | string) =>
-		b.page.locator('section[aria-labelledby="plans-heading"]').getByRole('heading', { name });
+		b.page.locator('section[aria-labelledby="sketches-heading"]').getByRole('heading', { name });
 	await eventually(b.page, onB('Bay drill'), (n) => n === 1);
 
 	// A edits offline; B edits online and syncs first.
 	await context.setOffline(true);
 	await expect(syncStatus(page)).toHaveAttribute('data-state', 'Offline');
 	await setStageName(page, 'Bay drill A');
-	await b.page.goto(`/sketches/${planId}`);
+	await b.page.goto(`/sketches/${sketchId}`);
 	await setStageName(b.page, 'Bay drill B');
 	await pushed(b.page);
 
-	// A comes back: the server's version wins the plan, A's is kept as a copy.
+	// A comes back: the server's version wins the sketch, A's is kept as a copy.
 	await context.setOffline(false);
 	await expect(syncStatus(page)).toHaveAttribute('data-state', 'Conflict', {
 		timeout: 15_000
@@ -48,10 +48,10 @@ test('a plan edited on two devices at once keeps both versions (Review Focus #1)
 	await expect(briefField(page)).toHaveValue('Bay drill B');
 
 	await page.goto('/');
-	const plansOnA = page.locator('section[aria-labelledby="plans-heading"]');
-	await expect(plansOnA.getByRole('heading', { name: 'Bay drill B' })).toBeVisible();
+	const sketchesOnA = page.locator('section[aria-labelledby="sketches-heading"]');
+	await expect(sketchesOnA.getByRole('heading', { name: 'Bay drill B' })).toBeVisible();
 	const copyName = /^Bay drill A \(conflicted copy, [A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2} [AP]M\)$/;
-	await expect(plansOnA.getByRole('heading', { name: copyName })).toBeVisible();
+	await expect(sketchesOnA.getByRole('heading', { name: copyName })).toBeVisible();
 
 	await syncStatus(page).click();
 	const dialog = page.getByRole('dialog', { name: 'Conflicted copies' });

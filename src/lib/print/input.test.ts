@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPlanDocument } from '../model/plan';
-import type { PlanRecord } from '../store/records';
+import { emptySketchDocument } from '../model/sketch';
+import type { SketchRecord } from '../store/records';
 import { printInput, stageLink } from './input';
 
-const base: PlanRecord = {
+const base: SketchRecord = {
 	id: 'p1',
 	version: 0,
 	updatedAt: '2026-11-22T00:00:00.000Z',
@@ -16,7 +16,7 @@ const base: PlanRecord = {
 	depthFt: 900,
 	unit: 'yd',
 	schemaVersion: 2,
-	document: emptyPlanDocument(),
+	document: emptySketchDocument(),
 	share: null
 };
 
@@ -43,9 +43,9 @@ describe('printInput', () => {
 
 	it('carries the scale break and the targets text', () => {
 		const doc = {
-			...emptyPlanDocument(),
+			...emptySketchDocument(),
 			scaleBreaks: [{ fromFt: 90, toFt: 900 }],
-			brief: { ...emptyPlanDocument().brief, targetsOverride: '6 paper' }
+			brief: { ...emptySketchDocument().brief, targetsOverride: '6 paper' }
 		};
 		const i = printInput({ ...base, document: doc }, null, {
 			orientation: 'landscape',

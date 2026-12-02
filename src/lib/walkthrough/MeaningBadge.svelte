@@ -1,7 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-	import type { Meaning } from '#lib/model/plan.js';
+	import type { Meaning } from '#lib/model/sketch.js';
 	import { MEANING_STYLES } from './meanings.js';
 
 	/** A meaning's round badge centred on (x, y): SVG attributes only, so it prints to PDF. */

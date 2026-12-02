@@ -4,7 +4,7 @@ import {
 	bayPoint,
 	createCanvas,
 	createMatch,
-	createPlanFromCanvas,
+	createSketchFromCanvas,
 	dragFromPalette
 } from './helpers';
 
@@ -32,10 +32,10 @@ test.describe('a 50 × 25 yd bay', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto('/');
 		await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-		await createPlanFromCanvas(page, 'Bay A');
+		await createSketchFromCanvas(page, 'Bay A');
 	});
 
-	test('a short plan prints on one page in layout B', async ({ page }) => {
+	test('a short sketch prints on one page in layout B', async ({ page }) => {
 		await dragFromPalette(page, 'popper', await bayPoint(page, 0.4, 0.4));
 		await dragFromPalette(page, 'barrel', await bayPoint(page, 0.6, 0.6));
 		await fillBrief(page, {
@@ -67,13 +67,13 @@ test.describe('a 50 × 25 yd bay', () => {
 		await expect(pages(page).nth(1)).toContainText('40. Step 40 of the course of fire');
 	});
 
-	test('plans show a diagram thumbnail on the home page and in a match', async ({ page }) => {
+	test('sketches show a diagram thumbnail on the home page and in a match', async ({ page }) => {
 		await dragFromPalette(page, 'popper', await bayPoint(page, 0.4, 0.4));
 		await dragFromPalette(page, 'barrel', await bayPoint(page, 0.6, 0.6));
 		await expect(page.getByTestId('save-status')).toHaveText('Saved');
 		await page.goto('/');
 		const card = page.getByRole('region', { name: 'Unassigned sketches' }).getByRole('listitem');
-		const thumb = card.getByTestId('plan-thumbnail');
+		const thumb = card.getByTestId('sketch-thumbnail');
 		await expect(thumb).toHaveAttribute('aria-label', 'Diagram of Untitled stage');
 		await expect(thumb.locator('[data-print-object]')).toHaveCount(2);
 		await createMatch(page, 'DRRC November');
@@ -81,7 +81,7 @@ test.describe('a 50 × 25 yd bay', () => {
 		await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click();
 		await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
 		const row = page.getByRole('region', { name: 'Stages' }).getByRole('listitem');
-		await expect(row.getByTestId('plan-thumbnail').locator('[data-print-object]')).toHaveCount(2);
+		await expect(row.getByTestId('sketch-thumbnail').locator('[data-print-object]')).toHaveCount(2);
 	});
 
 	test('landscape pages are wider than tall', async ({ page }) => {
@@ -96,7 +96,7 @@ test.describe('a 40 × 300 yd bay', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto('/');
 		await createCanvas(page, { name: 'Long bay', width: '40', depth: '300', unit: 'Yards' });
-		await createPlanFromCanvas(page, 'Long bay');
+		await createSketchFromCanvas(page, 'Long bay');
 	});
 
 	test('tiling adds one page per tile after the overview', async ({ page }) => {
@@ -110,7 +110,7 @@ test.describe('a 40 × 300 yd bay', () => {
 		await expect(pages(page).last()).toContainText(`Tile ${tileCount} of ${tileCount}`);
 	});
 
-	test('a plan with a scale break prints the strip and true distances', async ({ page }) => {
+	test('a sketch with a scale break prints the strip and true distances', async ({ page }) => {
 		// Review Focus #5
 		await page.getByRole('combobox', { name: 'Snap' }).selectOption({ label: '1 yd' });
 		await dragFromPalette(page, 'popper', await bayPoint(page, 0.5, 0.95));
@@ -148,7 +148,7 @@ test.describe('print edges (final review)', () => {
 	test('targets on the back line and objects at the sides print whole', async ({ page }) => {
 		await page.goto('/');
 		await createCanvas(page, { name: 'Deep bay', width: '40', depth: '100', unit: 'Yards' });
-		await createPlanFromCanvas(page, 'Deep bay');
+		await createSketchFromCanvas(page, 'Deep bay');
 		await page.getByRole('combobox', { name: 'Symbol size' }).selectOption({ label: 'Large' });
 		await placeAt(page, 'paper', '20', '99.67');
 		await placeAt(page, 'paper', '0', '50');
@@ -167,7 +167,7 @@ test.describe('print edges (final review)', () => {
 	test('tile pages show the downrange arrow and keep the start corner clear', async ({ page }) => {
 		await page.goto('/');
 		await createCanvas(page, { name: 'Long bay', width: '40', depth: '300', unit: 'Yards' });
-		await createPlanFromCanvas(page, 'Long bay');
+		await createSketchFromCanvas(page, 'Long bay');
 		await placeAt(page, 'shooting-position', '1', '1');
 		await expect(page.getByTestId('save-status')).toHaveText('Saved');
 		await openPrint(page);

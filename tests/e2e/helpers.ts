@@ -26,8 +26,8 @@ export async function createCanvas(page: Page, c: CanvasFields): Promise<void> {
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 
-/** From the home page: new plan on a saved canvas; returns the new plan's id. */
-export async function createPlanFromCanvas(page: Page, canvasName: string): Promise<string> {
+/** From the home page: new sketch on a saved canvas; returns the new sketch's id. */
+export async function createSketchFromCanvas(page: Page, canvasName: string): Promise<string> {
 	await homeAction(page, 'link', 'New sketch');
 	await page.getByLabel('Use a saved canvas').check();
 	await page.getByRole('combobox', { name: 'Canvas' }).selectOption({ label: canvasName });

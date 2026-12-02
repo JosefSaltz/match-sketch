@@ -5,7 +5,7 @@ import { adminClient, uniqueEmail } from './support/admin';
 
 /**
  * `test` with its own MD account, signed in before the test body runs and deleted afterwards
- * (with its synced data), so tests never see each other's plans. Specs about signing in use
+ * (with its synced data), so tests never see each other's sketches. Specs about signing in use
  * `@playwright/test` directly and start signed out.
  */
 export const test = base.extend<{ account: Account }>({

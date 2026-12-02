@@ -208,7 +208,7 @@ describe('toPathData through a scale break', () => {
 });
 
 describe('formatPublished', () => {
-	it('shows the plan unit rounded, then the source meters', () => {
+	it('shows the sketch unit rounded, then the source meters', () => {
 		expect(formatPublished(45.72, 'yd')).toBe('50 yd');
 		expect(formatPublished(1800, 'yd')).toBe('1,969 yd');
 		expect(formatPublished(45.72, 'm')).toBe('45.72 m');

@@ -2,7 +2,7 @@
 	import { getEntry } from '#lib/catalog/index.js';
 	import type { Corner } from '#lib/geometry/transform.js';
 	import { worldToScreen } from '#lib/geometry/viewport.js';
-	import { SYMBOL_PX } from '#lib/model/plan.js';
+	import { SYMBOL_PX } from '#lib/model/sketch.js';
 	import type { EditorState } from '../editor-state.svelte.js';
 	import { localBox } from '../object-geometry.js';
 

@@ -2,7 +2,7 @@
 	import type { DepthMap } from '#lib/geometry/depth-map.js';
 	import type { CanvasSize } from '#lib/geometry/types.js';
 	import type { LengthUnit } from '#lib/geometry/units.js';
-	import { SYMBOL_PX, type PlanDocument } from '#lib/model/plan.js';
+	import { SYMBOL_PX, type SketchDocument } from '#lib/model/sketch.js';
 	import { displaySteps } from '#lib/model/procedure.js';
 	import PrintDiagram from '#lib/print/PrintDiagram.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -10,11 +10,11 @@
 	import { MEANING_STYLES, meaningsUsed } from './meanings.js';
 
 	/**
-	 * Pages through a plan's walkthrough one step at a time (spec §7.10): the same drawing each
+	 * Pages through a sketch's walkthrough one step at a time (spec §7.10): the same drawing each
 	 * time, with the step's text, highlights and a legend of the meanings it uses.
 	 */
 	type Props = {
-		doc: PlanDocument;
+		doc: SketchDocument;
 		canvas: CanvasSize;
 		unit: LengthUnit;
 		depth: DepthMap | null;
@@ -31,7 +31,7 @@
 
 	let width = $state(0);
 	let height = $state(0);
-	/** The plan's symbol size, shrunk on narrow screens so a phone still shows the whole bay. */
+	/** The sketch's symbol size, shrunk on narrow screens so a phone still shows the whole bay. */
 	const symbolPx = $derived(Math.min(SYMBOL_PX[doc.display.symbolSize], Math.max(14, width / 16)));
 
 	const go = (by: number) => (index = Math.max(0, Math.min(steps.length - 1, index + by)));

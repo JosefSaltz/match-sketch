@@ -13,7 +13,7 @@ export const SYMBOL_PX: Record<SymbolSize, number> = {
 
 const finite = z.number().refine(Number.isFinite, 'Must be a finite number');
 
-export const PlanObjectSchema = z.object({
+export const SketchObjectSchema = z.object({
 	id: z.uuid(),
 	symbolId: z.string().min(1),
 	x: finite,
@@ -25,7 +25,7 @@ export const PlanObjectSchema = z.object({
 	depthFt: finite.refine((v) => v > 0, 'Must be positive').optional(),
 	z: z.int()
 });
-export type PlanObject = z.infer<typeof PlanObjectSchema>;
+export type SketchObject = z.infer<typeof SketchObjectSchema>;
 
 /** What the shooter does with an object in a walkthrough step (spec §7.10), in legend order. */
 export const MEANINGS = ['start', 'move', 'shoot', 'activate', 'avoid'] as const;
@@ -89,28 +89,28 @@ export const ScaleBreakSchema = z
 	.refine((b) => b.fromFt < b.toFt, 'A scale break must start before it ends');
 export type ScaleBreak = z.infer<typeof ScaleBreakSchema>;
 
-export const PlanDisplaySchema = z.object({
+export const SketchDisplaySchema = z.object({
 	snap: z.enum(['off', '1ft', '1yd', '5yd']),
 	symbolSize: z.enum(SYMBOL_SIZES),
 	showGrid: z.boolean(),
 	/** Guide lines every this many feet, labelled with distances; absent = the fine grid. */
 	gridFt: finite.refine((v) => v > 0, 'Must be positive').optional()
 });
-export type PlanDisplay = z.infer<typeof PlanDisplaySchema>;
+export type SketchDisplay = z.infer<typeof SketchDisplaySchema>;
 
-/** The plan document version `PlanDocumentSchema` describes (`plans.schema_version`). */
-export const PLAN_SCHEMA_VERSION = 2;
+/** The sketch document version `SketchDocumentSchema` describes (`sketches.schema_version`). */
+export const SKETCH_SCHEMA_VERSION = 2;
 
-export const PlanDocumentSchema = z.object({
+export const SketchDocumentSchema = z.object({
 	brief: StageBriefSchema,
-	objects: z.array(PlanObjectSchema),
+	objects: z.array(SketchObjectSchema),
 	annotations: z.array(AnnotationSchema),
 	scaleBreaks: z.array(ScaleBreakSchema),
-	display: PlanDisplaySchema
+	display: SketchDisplaySchema
 });
-export type PlanDocument = z.infer<typeof PlanDocumentSchema>;
+export type SketchDocument = z.infer<typeof SketchDocumentSchema>;
 
-export function emptyPlanDocument(): PlanDocument {
+export function emptySketchDocument(): SketchDocument {
 	return {
 		brief: {
 			matchName: '',

@@ -4,9 +4,9 @@
 	import { sounds } from '#lib/audio/sounds.svelte.js';
 	import { getDb } from '#lib/store/index.js';
 	import { clearJournal, writeJournal } from '#lib/store/journal.js';
-	import type { PlanRecord } from '#lib/store/records.js';
+	import type { SketchRecord } from '#lib/store/records.js';
 	import { EditorState, type MatchContext, type NudgeDir } from '../editor-state.svelte.js';
-	import { createPlanSaver } from '../plan-saver.js';
+	import { createSketchSaver } from '../sketch-saver.js';
 	import { panelDomId, type Panel } from '../panels.js';
 	import { panels } from '../panels.svelte.js';
 	import { commandForKey } from '../shortcuts.js';
@@ -17,31 +17,31 @@
 	import Toolbar from './Toolbar.svelte';
 
 	let {
-		plan,
+		sketch,
 		match = null,
 		onstale
 	}: {
-		plan: PlanRecord;
+		sketch: SketchRecord;
 		match?: MatchContext | null;
-		/** A pull or conflict replaced the plan while it was open; the edit went to a copy. */
+		/** A pull or conflict replaced the sketch while it was open; the edit went to a copy. */
 		onstale?: () => void;
 	} = $props();
 
-	// Saves never write over another device's version (see plan-saver.ts).
+	// Saves never write over another device's version (see sketch-saver.ts).
 	const saver = untrack(() =>
-		createPlanSaver({
+		createSketchSaver({
 			db: getDb(),
-			planId: plan.id,
-			base: plan.updatedAt,
+			sketchId: sketch.id,
+			base: sketch.updatedAt,
 			onStale: () => onstale?.()
 		})
 	);
 
-	// The parent keys this component by plan id and version, so one EditorState per mount is right.
+	// The parent keys this component by sketch id and version, so one EditorState per mount is right.
 	const editor = untrack(
 		() =>
 			new EditorState(
-				plan,
+				sketch,
 				{
 					onGridCross: () => {
 						if (sounds.on) playClick(sounds.click);
@@ -49,8 +49,8 @@
 					save: (doc, at) => saver.save(doc, at),
 					setShare: (share) => saver.setShare(share),
 					journal: {
-						write: (doc, at) => writeJournal(localStorage, plan.id, doc, at, saver.bases),
-						clear: () => clearJournal(localStorage, plan.id)
+						write: (doc, at) => writeJournal(localStorage, sketch.id, doc, at, saver.bases),
+						clear: () => clearJournal(localStorage, sketch.id)
 					}
 				},
 				match

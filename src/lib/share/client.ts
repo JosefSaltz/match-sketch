@@ -1,6 +1,6 @@
-import { PLAN_SCHEMA_VERSION } from '../model/plan';
-import type { PlanRecord } from '../store/records';
-import { SharedViewSchema, type SharedPlan, type SharedView } from './view';
+import { SKETCH_SCHEMA_VERSION } from '../model/sketch';
+import type { SketchRecord } from '../store/records';
+import { SharedViewSchema, type SharedSketch, type SharedView } from './view';
 
 /** What a share link shows, or null when it isn't shared (or the reply isn't one we understand). */
 export async function fetchSharedView(
@@ -17,12 +17,12 @@ export async function fetchSharedView(
 }
 
 /**
- * A shared plan in the shape the drawing and print components take. It isn't stored anywhere:
+ * A shared sketch in the shape the drawing and print components take. It isn't stored anywhere:
  * the sync fields are placeholders.
  */
-export function asPlanRecord(plan: SharedPlan): PlanRecord {
+export function asSketchRecord(sketch: SharedSketch): SketchRecord {
 	return {
-		id: plan.id,
+		id: sketch.id,
 		version: 0,
 		updatedAt: '',
 		deletedAt: null,
@@ -30,31 +30,31 @@ export function asPlanRecord(plan: SharedPlan): PlanRecord {
 		matchId: null,
 		stageOrder: null,
 		sourceCanvasId: null,
-		widthFt: plan.widthFt,
-		depthFt: plan.depthFt,
-		unit: plan.unit,
-		schemaVersion: PLAN_SCHEMA_VERSION,
-		document: plan.document,
+		widthFt: sketch.widthFt,
+		depthFt: sketch.depthFt,
+		unit: sketch.unit,
+		schemaVersion: SKETCH_SCHEMA_VERSION,
+		document: sketch.document,
 		share: null
 	};
 }
 
-/** The stage a link shows: the plan, or the match's stage `stageId`; null when there is none. */
+/** The stage a link shows: the sketch, or the match's stage `stageId`; null when there is none. */
 export function sharedStage(
 	view: SharedView,
 	stageId: string | null
-): { plan: SharedPlan; matchName: string; date: string; index: number; count: number } | null {
-	if (view.kind === 'plan') {
-		return { plan: view.plan, matchName: view.matchName, date: view.date, index: 0, count: 1 };
+): { sketch: SharedSketch; matchName: string; date: string; index: number; count: number } | null {
+	if (view.kind === 'sketch') {
+		return { sketch: view.sketch, matchName: view.matchName, date: view.date, index: 0, count: 1 };
 	}
 	if (!stageId) return null;
-	const index = view.plans.findIndex((p) => p.id === stageId);
+	const index = view.sketches.findIndex((p) => p.id === stageId);
 	if (index < 0) return null;
 	return {
-		plan: view.plans[index],
+		sketch: view.sketches[index],
 		matchName: view.match.name,
 		date: view.match.date,
 		index,
-		count: view.plans.length
+		count: view.sketches.length
 	};
 }

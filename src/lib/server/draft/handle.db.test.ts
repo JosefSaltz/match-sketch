@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { draftBrief, type DraftOutput } from '../../draft/contract';
-import { emptyPlanDocument } from '../../model/plan';
+import { emptySketchDocument } from '../../model/sketch';
 import { createDatabase } from '../db/client';
 import { aiDrafts } from '../db/schema';
 import { testAdminClient, testDatabaseUrl, uniqueEmail } from '../testing/supabase';
@@ -70,9 +70,9 @@ const failingClient: DraftClient = { send: () => Promise.reject(new Error('socke
 
 function body() {
 	return {
-		planId: crypto.randomUUID(),
+		sketchId: crypto.randomUUID(),
 		description: 'Engage two poppers from SA-1.',
-		brief: draftBrief(emptyPlanDocument().brief),
+		brief: draftBrief(emptySketchDocument().brief),
 		canvas: { widthFt: 60, depthFt: 90, unit: 'yd' },
 		symbolSize: 'medium'
 	};

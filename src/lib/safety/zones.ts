@@ -1,7 +1,7 @@
 /** Danger zone geometry in true feet. Pure: no Svelte, no DOM. Spec §3.2 and §4. */
 import { getEntry } from '../catalog';
 import type { Point } from '../geometry/types';
-import type { PlanDocument, PlanObject } from '../model/plan';
+import type { SketchDocument, SketchObject } from '../model/sketch';
 import {
 	FAN_SOURCES,
 	FT_PER_M,
@@ -69,7 +69,7 @@ export function faceNormal(rotationDeg: number): Point {
 const at = (o: Point, d: Point, len: number): Point => ({ x: o.x + d.x * len, y: o.y + d.y * len });
 
 export function splashZone(
-	target: Pick<PlanObject, 'id' | 'x' | 'y' | 'rotation'>,
+	target: Pick<SketchObject, 'id' | 'x' | 'y' | 'rotation'>,
 	src: SplashSource
 ): SplashZone {
 	const origin = { x: target.x, y: target.y };
@@ -101,8 +101,8 @@ export function splashZone(
 }
 
 export function fanZone(
-	firing: Pick<PlanObject, 'id' | 'x' | 'y'>,
-	target: Pick<PlanObject, 'id' | 'x' | 'y'>,
+	firing: Pick<SketchObject, 'id' | 'x' | 'y'>,
+	target: Pick<SketchObject, 'id' | 'x' | 'y'>,
 	src: FanSource
 ): FanZone | null {
 	const dx = target.x - firing.x;
@@ -140,17 +140,17 @@ export function fanZone(
 	};
 }
 
-export function isSteel(obj: PlanObject): boolean {
+export function isSteel(obj: SketchObject): boolean {
 	return getEntry(obj.symbolId)?.steel === true;
 }
 
-export function isFiringPoint(obj: PlanObject): boolean {
+export function isFiringPoint(obj: SketchObject): boolean {
 	return FIRING_POINT_IDS.includes(obj.symbolId);
 }
 
 /** Spec §4.3: with no steel target or firing point selected draw all, else the union per selected. */
 export function dangerZones(
-	doc: PlanDocument,
+	doc: SketchDocument,
 	toggles: DangerToggles,
 	selection: readonly string[]
 ): ZoneSet {

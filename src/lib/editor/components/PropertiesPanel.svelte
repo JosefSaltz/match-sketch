@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getEntry } from '#lib/catalog/index.js';
 	import { formatLength, fromFeet, toFeet } from '#lib/geometry/units.js';
-	import type { PlanObject } from '#lib/model/plan.js';
+	import type { SketchObject } from '#lib/model/sketch.js';
 	import type { EditorState } from '../editor-state.svelte.js';
 	import Button from '#lib/ui/Button.svelte';
 	import { controlClass } from '#lib/ui/styles.js';
@@ -11,21 +11,21 @@
 	let { editor }: { editor: EditorState } = $props();
 
 	const uid = $props.id();
-	const unit = $derived(editor.plan.unit);
+	const unit = $derived(editor.sketch.unit);
 	const objectCount = $derived(editor.selectedObjects.length);
 	const count = $derived(objectCount + editor.selectedAnnotations.length);
 	const obj = $derived(count === 1 && objectCount === 1 ? editor.selectedObjects[0] : null);
 	const ann = $derived(count === 1 && objectCount === 0 ? editor.selectedAnnotations[0] : null);
 	const entry = $derived(obj ? getEntry(obj.symbolId) : undefined);
 
-	/** A length in the plan's unit, to two decimals at most. */
+	/** A length in the sketch's unit, to two decimals at most. */
 	const shown = (ft: number) => String(Math.round(fromFeet(ft, unit) * 100) / 100);
 
 	type Field = {
 		label: string;
 		key: string;
 		/** The value shown for an object. */
-		read: (o: PlanObject) => string;
+		read: (o: SketchObject) => string;
 		/** The change to store for a valid number typed into the field. */
 		patch: (v: number) => ObjectPatch;
 		min?: number;
@@ -33,7 +33,7 @@
 		step?: string;
 	};
 
-	const footprintSize = (o: PlanObject, dim: 'widthFt' | 'depthFt') => {
+	const footprintSize = (o: SketchObject, dim: 'widthFt' | 'depthFt') => {
 		const e = getEntry(o.symbolId);
 		return o[dim] ?? (e?.kind === 'footprint' ? e.footprint[dim] : 0);
 	};

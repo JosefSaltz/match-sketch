@@ -1,49 +1,49 @@
 import { z } from 'zod';
-import type { PlanDocument } from '../model/plan';
-import { AnyPlanDocumentSchema } from '../model/upgrade';
+import type { SketchDocument } from '../model/sketch';
+import { AnySketchDocumentSchema } from '../model/upgrade';
 import type { MatchSketchDB } from './db';
-import { savePlanDocument } from './plans';
-import type { PlanRecord } from './records';
+import { saveSketchDocument } from './sketches';
+import type { SketchRecord } from './records';
 
 /**
- * A synchronous safety net for the newest edit of each plan. IndexedDB writes are async, and
+ * A synchronous safety net for the newest edit of each sketch. IndexedDB writes are async, and
  * a reload right after an edit can abort them; localStorage writes finish before the call
- * returns. On load, an entry newer than the stored plan is written back into IndexedDB.
+ * returns. On load, an entry newer than the stored sketch is written back into IndexedDB.
  */
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /**
- * `bases`: the stored plan's `updatedAt` values the edit may follow, the editor's last saved
+ * `bases`: the stored sketch's `updatedAt` values the edit may follow, the editor's last saved
  * version and any save still in flight (absent in older entries).
  */
 const EntrySchema = z.object({
 	at: z.string(),
 	bases: z.array(z.string()).optional(),
 	/** Entries written before schema version 2 hold a version 1 document. */
-	document: AnyPlanDocumentSchema
+	document: AnySketchDocumentSchema
 });
 
-export function journalKey(planId: string): string {
-	return `match-sketch:unsaved:${planId}`;
+export function journalKey(sketchId: string): string {
+	return `match-sketch:unsaved:${sketchId}`;
 }
 
 export function writeJournal(
 	storage: StorageLike,
-	planId: string,
-	document: PlanDocument,
+	sketchId: string,
+	document: SketchDocument,
 	at = new Date().toISOString(),
 	bases?: string[]
 ): void {
 	try {
-		storage.setItem(journalKey(planId), JSON.stringify({ at, bases, document }));
+		storage.setItem(journalKey(sketchId), JSON.stringify({ at, bases, document }));
 	} catch {
 		// Storage full or unavailable: the IndexedDB save still runs; only the safety net is lost.
 	}
 }
 
-export function clearJournal(storage: StorageLike, planId: string): void {
+export function clearJournal(storage: StorageLike, sketchId: string): void {
 	try {
-		storage.removeItem(journalKey(planId));
+		storage.removeItem(journalKey(sketchId));
 	} catch {
 		// Nothing to clean up if storage is unavailable.
 	}
@@ -52,20 +52,20 @@ export function clearJournal(storage: StorageLike, planId: string): void {
 /** The journaled document if it is valid and newer than `savedAt`; stale or bad entries are dropped. */
 export function readNewerJournal(
 	storage: StorageLike,
-	planId: string,
+	sketchId: string,
 	savedAt: string
-): PlanDocument | null {
-	const entry = readEntry(storage, planId);
+): SketchDocument | null {
+	const entry = readEntry(storage, sketchId);
 	if (entry && entry.at > savedAt) return entry.document;
-	if (entry) clearJournal(storage, planId);
+	if (entry) clearJournal(storage, sketchId);
 	return null;
 }
 
-/** The valid journal entry for the plan, or null (an invalid one is dropped). */
-function readEntry(storage: StorageLike, planId: string): z.infer<typeof EntrySchema> | null {
+/** The valid journal entry for the sketch, or null (an invalid one is dropped). */
+function readEntry(storage: StorageLike, sketchId: string): z.infer<typeof EntrySchema> | null {
 	let raw: string | null;
 	try {
-		raw = storage.getItem(journalKey(planId));
+		raw = storage.getItem(journalKey(sketchId));
 	} catch {
 		return null;
 	}
@@ -78,13 +78,13 @@ function readEntry(storage: StorageLike, planId: string): z.infer<typeof EntrySc
 	}
 	const entry = EntrySchema.safeParse(parsed);
 	if (entry.success) return entry.data;
-	clearJournal(storage, planId);
+	clearJournal(storage, sketchId);
 	return null;
 }
 
 /**
- * Applies a newer journal entry to the stored plan (then clears it); otherwise returns `plan`.
- * If writing it back fails, the plan still opens with the recovered document and the entry is
+ * Applies a newer journal entry to the stored sketch (then clears it); otherwise returns `sketch`.
+ * If writing it back fails, the sketch still opens with the recovered document and the entry is
  * kept, so the editor's next save (or the next load) can store it.
  *
  * An entry made on a version the device no longer has (a pull replaced it meanwhile) is not
@@ -93,30 +93,30 @@ function readEntry(storage: StorageLike, planId: string): z.infer<typeof EntrySc
 export async function recoverUnsavedEdits(
 	db: MatchSketchDB,
 	storage: StorageLike,
-	plan: PlanRecord,
-	onStale?: (document: PlanDocument) => Promise<void>
-): Promise<PlanRecord> {
-	const entry = readEntry(storage, plan.id);
-	if (!entry) return plan;
+	sketch: SketchRecord,
+	onStale?: (document: SketchDocument) => Promise<void>
+): Promise<SketchRecord> {
+	const entry = readEntry(storage, sketch.id);
+	if (!entry) return sketch;
 	// Made on a version this device no longer has, whatever the clocks say: keep, don't apply.
-	if (entry.bases !== undefined && !entry.bases.includes(plan.updatedAt)) {
+	if (entry.bases !== undefined && !entry.bases.includes(sketch.updatedAt)) {
 		try {
 			await onStale?.(entry.document);
-			clearJournal(storage, plan.id);
+			clearJournal(storage, sketch.id);
 		} catch {
 			// Keep the entry for the next load.
 		}
-		return plan;
+		return sketch;
 	}
-	if (entry.at <= plan.updatedAt) {
-		clearJournal(storage, plan.id);
-		return plan;
+	if (entry.at <= sketch.updatedAt) {
+		clearJournal(storage, sketch.id);
+		return sketch;
 	}
 	try {
-		const saved = await savePlanDocument(db, plan.id, entry.document);
-		clearJournal(storage, plan.id);
+		const saved = await saveSketchDocument(db, sketch.id, entry.document);
+		clearJournal(storage, sketch.id);
 		return saved;
 	} catch {
-		return { ...plan, document: entry.document };
+		return { ...sketch, document: entry.document };
 	}
 }

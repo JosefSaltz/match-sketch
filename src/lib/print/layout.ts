@@ -1,7 +1,7 @@
 import { toDrawn, type DepthMap } from '../geometry/depth-map';
 import type { CanvasSize } from '../geometry/types';
 import { toFeet, type LengthUnit } from '../geometry/units';
-import type { StageBrief } from '../model/plan';
+import type { StageBrief } from '../model/sketch';
 import { displaySteps } from '../model/procedure';
 import { MARGIN_PX, PX_PER_IN, pageSize, type Orientation } from './page';
 import { wrapText, type Measure } from './wrap';
@@ -68,7 +68,7 @@ export type TilePage = PageBase & {
 };
 export type PrintPage = StagePage | ContinuedPage | TilePage;
 
-export type PlanPrintInput = {
+export type SketchPrintInput = {
 	title: string;
 	stageNumber: string;
 	matchName: string;
@@ -191,7 +191,7 @@ const QR_CAPTION_W = 62;
 const QR_CAPTION_PX = 8;
 const QR_CAPTION_LINE_H = 10;
 
-function headerFor(input: PlanPrintInput, o: Orientation, measure: Measure): PageHeader {
+function headerFor(input: SketchPrintInput, o: Orientation, measure: Measure): PageHeader {
 	const f = frame(o);
 	const rect = { x: f.x, y: f.top, width: f.width, height: HEADER_H };
 	const number = input.stageNumber;
@@ -254,7 +254,7 @@ function headerFor(input: PlanPrintInput, o: Orientation, measure: Measure): Pag
 	};
 }
 
-function slimHeader(input: PlanPrintInput, o: Orientation, title: string): PageHeader {
+function slimHeader(input: SketchPrintInput, o: Orientation, title: string): PageHeader {
 	const f = frame(o);
 	return {
 		rect: { x: f.x, y: f.top, width: f.width, height: SLIM_HEADER_H },
@@ -269,11 +269,11 @@ function slimHeader(input: PlanPrintInput, o: Orientation, title: string): PageH
 	};
 }
 
-function stageLabel(input: PlanPrintInput): string {
+function stageLabel(input: SketchPrintInput): string {
 	return input.stageNumber ? `Stage ${input.stageNumber} · ${input.title}` : input.title;
 }
 
-function footerFor(input: PlanPrintInput, o: Orientation): PageFooter {
+function footerFor(input: SketchPrintInput, o: Orientation): PageFooter {
 	const f = frame(o);
 	const left = input.matchName
 		? `${input.matchName}${input.stageNumber ? ` · Stage ${input.stageNumber}` : ''}`
@@ -282,11 +282,11 @@ function footerFor(input: PlanPrintInput, o: Orientation): PageFooter {
 }
 
 /**
- * Lays out one plan's pages: the layout B page, then continuation pages if the procedure and
- * notes don't fit, then tile pages in tile mode. Footers read "Page x of y" within the plan
+ * Lays out one sketch's pages: the layout B page, then continuation pages if the procedure and
+ * notes don't fit, then tile pages in tile mode. Footers read "Page x of y" within the sketch
  * (see `numberPages` to number a longer document).
  */
-export function layoutPlan(input: PlanPrintInput, measure: Measure): PrintPage[] {
+export function layoutSketch(input: SketchPrintInput, measure: Measure): PrintPage[] {
 	const o = input.orientation;
 	const f = frame(o);
 	const header = headerFor(input, o, measure);
@@ -522,7 +522,7 @@ export function tileGrid(
 	return out;
 }
 
-/** The coarsest of 1 in = 5, 10, 20 or 50 (plan units) that still needs tiles; else the finest. */
+/** The coarsest of 1 in = 5, 10, 20 or 50 (sketch units) that still needs tiles; else the finest. */
 export function defaultTileScale(
 	canvas: CanvasSize,
 	depth: DepthMap | null,
@@ -534,7 +534,7 @@ export function defaultTileScale(
 	return needing.length ? needing[needing.length - 1] : scales[0];
 }
 
-/** The tile scales offered, in feet per inch, for a plan's unit. */
+/** The tile scales offered, in feet per inch, for a sketch's unit. */
 export function tileScales(unit: LengthUnit): { ftPerIn: number; label: string }[] {
 	return TILE_SCALES.map((v) => ({ ftPerIn: toFeet(v, unit), label: `1 in = ${v} ${unit}` }));
 }

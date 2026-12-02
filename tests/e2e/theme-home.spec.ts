@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { createCanvas, createPlanFromCanvas, homeAction, themeBaseRgb } from './helpers';
+import { createCanvas, createSketchFromCanvas, homeAction, themeBaseRgb } from './helpers';
 
 test('home has a patterned top bar with the page actions', async ({ page }) => {
 	await page.goto('/');
@@ -10,10 +10,10 @@ test('home has a patterned top bar with the page actions', async ({ page }) => {
 	await expect(bar.getByRole('button', { name: 'New canvas' })).toBeVisible();
 });
 
-test('plans show as cards with a patterned header', async ({ page }) => {
+test('sketches show as cards with a patterned header', async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 	await page.goto('/');
 	const card = page.getByRole('region', { name: 'Unassigned sketches' }).getByRole('listitem');
 	await expect(card.locator('header')).toHaveCSS('background-color', await themeBaseRgb(page));
@@ -24,7 +24,7 @@ test('plans show as cards with a patterned header', async ({ page }) => {
 test('buttons are big enough to touch', async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 	await page.goto('/');
 	for (const b of await page.getByRole('button').all()) {
 		expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);

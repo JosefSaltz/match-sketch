@@ -4,7 +4,7 @@ import type { CanvasSize, Point, Size } from './types';
 /**
  * `scale` is screen px per world ft. `offsetX`/`offsetY` are the screen position of the world
  * origin (the bay's uprange-left corner). World y grows downrange, which is drawn upward.
- * `depth`, when set, is the plan's scale break: depth is drawn through it (true feet in data).
+ * `depth`, when set, is the sketch's scale break: depth is drawn through it (true feet in data).
  */
 export type Viewport = { scale: number; offsetX: number; offsetY: number; depth?: DepthMap | null };
 

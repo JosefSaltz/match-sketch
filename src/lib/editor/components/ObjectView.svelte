@@ -3,11 +3,11 @@
 	import FootprintShape from '#lib/ui/FootprintShape.svelte';
 	import { formatLength } from '#lib/geometry/units.js';
 	import { worldToScreen } from '#lib/geometry/viewport.js';
-	import { SYMBOL_PX, type PlanObject } from '#lib/model/plan.js';
+	import { SYMBOL_PX, type SketchObject } from '#lib/model/sketch.js';
 	import type { EditorState } from '../editor-state.svelte.js';
 	import { localBox, rotatedBounds } from '../object-geometry.js';
 
-	let { editor, obj }: { editor: EditorState; obj: PlanObject } = $props();
+	let { editor, obj }: { editor: EditorState; obj: SketchObject } = $props();
 
 	/** Copies drawn behind the front glyph when one object stands for several targets. */
 	const CLUSTER_COPIES = 2;
@@ -41,7 +41,7 @@
 	const badgeWidth = $derived(10 + 6 * String(count).length);
 	/** Inside the not-to-scale strip, an object shows its true distance downrange. */
 	const distance = $derived(
-		editor.depth && obj.y > editor.depth.fromFt ? formatLength(obj.y, editor.plan.unit) : null
+		editor.depth && obj.y > editor.depth.fromFt ? formatLength(obj.y, editor.sketch.unit) : null
 	);
 </script>
 

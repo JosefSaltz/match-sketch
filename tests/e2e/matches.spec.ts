@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { type Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { createCanvas, createMatch, createPlanFromCanvas } from './helpers';
+import { createCanvas, createMatch, createSketchFromCanvas } from './helpers';
 
 const myMatches = (page: Page) => page.getByRole('region', { name: 'My matches' });
 const unassigned = (page: Page) => page.getByRole('region', { name: 'Unassigned sketches' });
@@ -34,10 +34,10 @@ test.describe('home page', () => {
 		await expect(myMatches(page).getByRole('listitem')).toContainText('No date');
 	});
 
-	test('plans list under "Unassigned sketches"', async ({ page }) => {
+	test('sketches list under "Unassigned sketches"', async ({ page }) => {
 		await page.goto('/');
 		await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-		await createPlanFromCanvas(page, 'Bay A');
+		await createSketchFromCanvas(page, 'Bay A');
 		await page.goto('/');
 		await expect(unassigned(page).getByRole('listitem')).toContainText('Untitled stage');
 	});
@@ -53,10 +53,10 @@ test.describe('home page', () => {
 	});
 });
 
-/** A plan on canvas "Bay A" with its stage name typed into the brief; ends on the editor. */
-async function namedPlan(page: Page, name: string) {
+/** A sketch on canvas "Bay A" with its stage name typed into the brief; ends on the editor. */
+async function namedSketch(page: Page, name: string) {
 	await page.goto('/');
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 	await page.getByRole('tab', { name: 'Brief' }).click();
 	const field = page.getByRole('tabpanel', { name: 'Brief' }).getByLabel('Stage name');
 	await field.fill(name);
@@ -84,12 +84,12 @@ test.describe('match screen', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto('/');
 		await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-		for (const name of ['Alpha', 'Bravo', 'Charlie']) await namedPlan(page, name);
+		for (const name of ['Alpha', 'Bravo', 'Charlie']) await namedSketch(page, name);
 		await page.goto('/');
 		await createMatch(page, 'DRRC November', '2026-11-29');
 	});
 
-	test('add existing plans; stage numbers follow the order', async ({ page }) => {
+	test('add existing sketches; stage numbers follow the order', async ({ page }) => {
 		await expect(page.getByRole('heading', { level: 1, name: 'DRRC November' })).toBeVisible();
 		await addExisting(page, ['Alpha', 'Bravo', 'Charlie']);
 		await expect(stages(page)).toHaveCount(3);
@@ -126,7 +126,7 @@ test.describe('match screen', () => {
 		await expect(stages(page).nth(2)).toContainText('Stage 3 — Alpha');
 	});
 
-	test('remove a stage keeps the plan as unassigned', async ({ page }) => {
+	test('remove a stage keeps the sketch as unassigned', async ({ page }) => {
 		await addExisting(page, ['Alpha', 'Bravo']);
 		await stages(page).filter({ hasText: 'Alpha' }).getByRole('button', { name: 'Remove' }).click();
 		await expect(stages(page)).toHaveCount(1);
@@ -135,7 +135,7 @@ test.describe('match screen', () => {
 		await expect(unassigned(page)).toContainText('Alpha');
 	});
 
-	test('deleting a match keeps its plans as unassigned', async ({ page }) => {
+	test('deleting a match keeps its sketches as unassigned', async ({ page }) => {
 		await addExisting(page, ['Alpha']);
 		await page.goto('/');
 		await myMatches(page).getByRole('button', { name: 'Delete' }).click();
@@ -186,13 +186,13 @@ test('an unknown match says so', async ({ page }) => {
 	await expect(page.getByRole('heading', { name: 'Match not found' })).toBeVisible();
 });
 
-test.describe('plans in a match', () => {
+test.describe('sketches in a match', () => {
 	const brief = (page: Page) => page.getByRole('tabpanel', { name: 'Brief' });
 
 	test.beforeEach(async ({ page }) => {
 		await page.goto('/');
 		await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-		await namedPlan(page, 'Alpha');
+		await namedSketch(page, 'Alpha');
 		await page.goto('/');
 		await createMatch(page, 'DRRC November');
 		await addExisting(page, ['Alpha']);
@@ -232,7 +232,7 @@ test.describe('plans in a match', () => {
 		await expect(stages(page).nth(0)).toContainText('Stage 5 — Alpha');
 	});
 
-	test('the new-plan page can put a plan into a match', async ({ page }) => {
+	test('the new-sketch page can put a sketch into a match', async ({ page }) => {
 		await page.goto('/');
 		await page.getByRole('link', { name: 'New sketch' }).click();
 		await page.getByLabel('Match', { exact: true }).selectOption({ label: 'DRRC November' });
@@ -249,8 +249,8 @@ test.describe('match print', () => {
 		// Review Focus #4
 		await page.goto('/');
 		await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-		await namedPlan(page, 'Alpha');
-		await namedPlan(page, 'Bravo');
+		await namedSketch(page, 'Alpha');
+		await namedSketch(page, 'Bravo');
 		await page.getByRole('tab', { name: 'Brief' }).click();
 		const steps = Array.from({ length: 40 }, (_, i) => `Step ${i + 1} of the course of fire`);
 		const field = page.getByRole('tabpanel', { name: 'Brief' }).getByLabel('Stage procedure');

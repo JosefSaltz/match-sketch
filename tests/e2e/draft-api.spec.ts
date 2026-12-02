@@ -1,12 +1,12 @@
 import { expect, test as signedOut } from '@playwright/test';
 import { draftBrief } from '../../src/lib/draft/contract';
-import { emptyPlanDocument } from '../../src/lib/model/plan';
+import { emptySketchDocument } from '../../src/lib/model/sketch';
 import { test } from './fixtures';
 
 const body = () => ({
-	planId: crypto.randomUUID(),
+	sketchId: crypto.randomUUID(),
 	description: 'Engage two poppers from SA-1.',
-	brief: draftBrief(emptyPlanDocument().brief),
+	brief: draftBrief(emptySketchDocument().brief),
 	canvas: { widthFt: 60, depthFt: 90, unit: 'yd' },
 	symbolSize: 'medium'
 });

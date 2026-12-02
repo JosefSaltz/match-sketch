@@ -3,18 +3,18 @@ import { describe, expect, it } from 'vitest';
 import { CATALOG } from '../../catalog';
 import { DRAFT_TIMEOUT_MS } from '../../draft/client';
 import type { DraftOutput, DraftPlacement, DraftRequest } from '../../draft/contract';
-import { emptyPlanDocument } from '../../model/plan';
+import { emptySketchDocument } from '../../model/sketch';
 import { estimateCostUsd } from './cost';
 import { STALE_DRAFT_MINUTES } from './limits';
 import { buildDraftPrompt } from './prompt';
 import { DRAFT_DEADLINE_MS, draftLayout, REPAIR_MIN_MS, type DraftClient } from './service';
 
 const brief = {
-	...emptyPlanDocument().brief,
+	...emptySketchDocument().brief,
 	procedure: 'Proceed to SA-1 and engage 4 static steel.'
 };
 const request: DraftRequest = {
-	planId: crypto.randomUUID(),
+	sketchId: crypto.randomUUID(),
 	description: brief.procedure,
 	brief,
 	canvas: { widthFt: 90, depthFt: 150, unit: 'yd' },

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createCanvas } from '../store/canvases';
 import { createDb, type MatchSketchDB } from '../store/db';
 import { journalKey } from '../store/journal';
-import { createPlan } from '../store/plans';
+import { createSketch } from '../store/sketches';
 import {
 	getSetting,
 	setSetting,
@@ -37,8 +37,8 @@ function memoryStorage() {
 
 describe('adoptDevice', () => {
 	it('adopts local data from before accounts on a first sign-in', async () => {
-		await createPlan(db, { canvas: bay, sourceCanvasId: null });
-		await createPlan(db, { canvas: bay, sourceCanvasId: null });
+		await createSketch(db, { canvas: bay, sourceCanvasId: null });
+		await createSketch(db, { canvas: bay, sourceCanvasId: null });
 		await createCanvas(db, bay);
 		const result = await adoptDevice(db, 'user-1');
 		expect(result).toEqual({ state: 'adopted', added: { sketches: 2, canvases: 1, matches: 0 } });
@@ -50,7 +50,7 @@ describe('adoptDevice', () => {
 
 	it('is quiet on a fresh device and on later sign-ins', async () => {
 		expect(addedNotice((await adoptDevice(db, 'user-1')).added)).toBeNull();
-		await createPlan(db, { canvas: bay, sourceCanvasId: null });
+		await createSketch(db, { canvas: bay, sourceCanvasId: null });
 		expect((await adoptDevice(db, 'user-1')).state).toBe('same');
 	});
 
@@ -73,20 +73,20 @@ describe('addedNotice', () => {
 
 describe('unsyncedCount and clearLocalData', () => {
 	it('counts records with changes not yet synced', async () => {
-		await createPlan(db, { canvas: bay, sourceCanvasId: null });
+		await createSketch(db, { canvas: bay, sourceCanvasId: null });
 		await createCanvas(db, bay);
 		expect(await unsyncedCount(db)).toBe(2);
 	});
 
 	it("clears the account's data but keeps the device's preferences", async () => {
-		const plan = await createPlan(db, { canvas: bay, sourceCanvasId: null });
+		const sketch = await createSketch(db, { canvas: bay, sourceCanvasId: null });
 		await createCanvas(db, bay);
 		await setSetting(db, THEME_SETTING, 'woodland');
 		await setSetting(db, SOUNDS_SETTING, 'off');
 		await setSetting(db, SYNC_OWNER, 'user-1');
 		await setSetting(db, SYNC_CURSOR, '42');
 		const storage = memoryStorage();
-		storage.setItem(journalKey(plan.id), '{}');
+		storage.setItem(journalKey(sketch.id), '{}');
 		storage.setItem('other-app-key', 'x');
 
 		await clearLocalData(db, storage);

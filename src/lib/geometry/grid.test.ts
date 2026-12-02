@@ -68,7 +68,7 @@ describe('grid choice', () => {
 		expect(gridChoice({ showGrid: true, gridFt: 75 })).toBe(75);
 	});
 
-	it('offers guides every 5, 10, 25 and 50 of the plan unit', () => {
+	it('offers guides every 5, 10, 25 and 50 of the sketch unit', () => {
 		expect(guideOptions('yd')).toEqual([
 			{ ft: 15, label: 'Every 5 yd' },
 			{ ft: 30, label: 'Every 10 yd' },

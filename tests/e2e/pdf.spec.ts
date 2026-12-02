@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { type Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { bayPoint, createCanvas, createPlanFromCanvas, dragFromPalette } from './helpers';
+import { bayPoint, createCanvas, createSketchFromCanvas, dragFromPalette } from './helpers';
 
 /** Downloads the preview's PDF and returns its text (PDF objects are plain text here). */
 async function downloadPdfText(page: Page): Promise<string> {
@@ -23,7 +23,7 @@ async function openPrint(page: Page) {
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 	await dragFromPalette(page, 'popper', await bayPoint(page, 0.5, 0.5));
 });
 
@@ -36,7 +36,7 @@ test('the PDF has the same pages as the preview and no raster images', async ({ 
 	expect(pdf).not.toMatch(/\/Subtype\s*\/Image/);
 });
 
-test('a two-page plan makes a two-page PDF', async ({ page }) => {
+test('a two-page sketch makes a two-page PDF', async ({ page }) => {
 	await page.getByRole('tab', { name: 'Brief' }).click();
 	const steps = Array.from({ length: 40 }, (_, i) => `Step ${i + 1} of the course of fire`);
 	const field = page.getByRole('tabpanel', { name: 'Brief' }).getByLabel('Stage procedure');
@@ -56,7 +56,7 @@ test('the PDF downloads with the network off', async ({ page, context }) => {
 	await context.setOffline(false);
 });
 
-test('a shared plan prints its QR code, in the preview and the PDF', async ({ page }) => {
+test('a shared sketch prints its QR code, in the preview and the PDF', async ({ page }) => {
 	await page.getByRole('button', { name: 'Share' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Share stage' });
 	await dialog.getByRole('switch').check();

@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPlanDocument } from './plan';
-import { readPlanDocument, type PlanDocumentV1 } from './upgrade';
+import { emptySketchDocument } from './sketch';
+import { readSketchDocument, type SketchDocumentV1 } from './upgrade';
 
-function v1(procedure: string): PlanDocumentV1 {
-	const { steps, ...brief } = emptyPlanDocument().brief;
+function v1(procedure: string): SketchDocumentV1 {
+	const { steps, ...brief } = emptySketchDocument().brief;
 	void steps;
-	return { ...emptyPlanDocument(), brief: { ...brief, stageName: 'Bay drill', procedure } };
+	return { ...emptySketchDocument(), brief: { ...brief, stageName: 'Bay drill', procedure } };
 }
 
-describe('readPlanDocument', () => {
+describe('readSketchDocument', () => {
 	it('splits a version 1 procedure into steps, one per line', () => {
-		const doc = readPlanDocument(v1('Start in box A\nEngage T1–T4\nMove to B'));
+		const doc = readSketchDocument(v1('Start in box A\nEngage T1–T4\nMove to B'));
 		expect(doc.brief.steps.map((s) => s.text)).toEqual([
 			'Start in box A',
 			'Engage T1–T4',
@@ -22,26 +22,29 @@ describe('readPlanDocument', () => {
 	});
 
 	it('gives no steps for an empty version 1 procedure', () => {
-		expect(readPlanDocument(v1('')).brief.steps).toEqual([]);
+		expect(readSketchDocument(v1('')).brief.steps).toEqual([]);
 	});
 
 	it('passes a version 2 document through unchanged', () => {
-		const doc = emptyPlanDocument();
-		expect(readPlanDocument(doc)).toEqual(doc);
+		const doc = emptySketchDocument();
+		expect(readSketchDocument(doc)).toEqual(doc);
 	});
 
 	it('throws on anything else', () => {
-		expect(() => readPlanDocument({ brief: 'nope' })).toThrow();
-		expect(() => readPlanDocument(null)).toThrow();
+		expect(() => readSketchDocument({ brief: 'nope' })).toThrow();
+		expect(() => readSketchDocument(null)).toThrow();
 	});
 });
 
 describe('long procedures', () => {
 	it('upgrades a version 1 procedure with a very long line', () => {
-		const { steps, ...brief } = emptyPlanDocument().brief;
+		const { steps, ...brief } = emptySketchDocument().brief;
 		void steps;
 		const long = 'Engage every target. '.repeat(400);
-		const doc = readPlanDocument({ ...emptyPlanDocument(), brief: { ...brief, procedure: long } });
+		const doc = readSketchDocument({
+			...emptySketchDocument(),
+			brief: { ...brief, procedure: long }
+		});
 		expect(doc.brief.steps[0].text).toBe(long);
 	});
 });

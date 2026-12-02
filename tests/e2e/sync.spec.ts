@@ -1,16 +1,16 @@
-import { emptyPlanDocument } from '../../src/lib/model/plan';
+import { emptySketchDocument } from '../../src/lib/model/sketch';
 import { expect, test } from './fixtures';
-import { createCanvas, createPlanFromCanvas } from './helpers';
+import { createCanvas, createSketchFromCanvas } from './helpers';
 import { signIn } from './support/accounts';
 import { accountId, eventually, otherDevice, pushed, synced, withSql } from './support/devices';
 
 const unassigned = (page: import('@playwright/test').Page) =>
-	page.locator('section[aria-labelledby="plans-heading"]');
+	page.locator('section[aria-labelledby="sketches-heading"]');
 
-async function namedPlan(page: import('@playwright/test').Page, name: string) {
+async function namedSketch(page: import('@playwright/test').Page, name: string) {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay 4', width: '30', depth: '20', unit: 'Yards' });
-	const id = await createPlanFromCanvas(page, 'Bay 4');
+	const id = await createSketchFromCanvas(page, 'Bay 4');
 	await setStageName(page, name);
 	return id;
 }
@@ -22,18 +22,18 @@ async function setStageName(page: import('@playwright/test').Page, name: string)
 	await field.blur();
 }
 
-test('a new plan shows as pending, then synced', async ({ page }) => {
-	await namedPlan(page, 'Bay drill');
+test('a new sketch shows as pending, then synced', async ({ page }) => {
+	await namedSketch(page, 'Bay drill');
 	await pushed(page);
 });
 
-test('a plan reaches another device, with its edits and its deletion', async ({
+test('a sketch reaches another device, with its edits and its deletion', async ({
 	page,
 	browser,
 	baseURL,
 	account
 }) => {
-	await namedPlan(page, 'Bay drill');
+	await namedSketch(page, 'Bay drill');
 	await pushed(page);
 	const other = await otherDevice(browser, baseURL!, account);
 	const onOther = (name: string) => unassigned(other.page).getByRole('heading', { name });
@@ -51,7 +51,7 @@ test('a plan reaches another device, with its edits and its deletion', async ({
 	await other.context.close();
 });
 
-test("the cloud button pulls another device's plan without waiting for the next round", async ({
+test("the cloud button pulls another device's sketch without waiting for the next round", async ({
 	page,
 	browser,
 	baseURL,
@@ -60,7 +60,7 @@ test("the cloud button pulls another device's plan without waiting for the next 
 	await page.goto('/');
 	await synced(page);
 	const other = await otherDevice(browser, baseURL!, account);
-	await namedPlan(other.page, 'Bay drill');
+	await namedSketch(other.page, 'Bay drill');
 	await pushed(other.page);
 	await other.context.close();
 
@@ -75,15 +75,15 @@ test.describe('with requests routed', () => {
 	// page.route can't see requests that a service worker handles.
 	test.use({ serviceWorkers: 'block' });
 
-	test('the first sign-in on a device uploads its plans from before accounts', async ({
+	test('the first sign-in on a device uploads its sketches from before accounts', async ({
 		page,
 		browser,
 		baseURL,
 		account
 	}) => {
-		// Keep the plan unsynced (version 0), like one made before accounts existed.
+		// Keep the sketch unsynced (version 0), like one made before accounts existed.
 		await page.route('**/api/sync/**', (route) => route.abort());
-		await namedPlan(page, 'From before accounts');
+		await namedSketch(page, 'From before accounts');
 		await page.goto('/');
 		// Make the device look like it has never been signed in: no owner on record.
 		await page.evaluate(
@@ -113,7 +113,7 @@ test.describe('with requests routed', () => {
 	});
 });
 
-test('a plan saved by a newer app asks for a reload', async ({ page, account }) => {
+test('a sketch saved by a newer app asks for a reload', async ({ page, account }) => {
 	await page.goto('/');
 	await synced(page);
 	const owner = await accountId(account.email);
@@ -121,7 +121,7 @@ test('a plan saved by a newer app asks for a reload', async ({ page, account }) 
 		(sql) => sql`insert into public.sketches
 			(id, owner_id, version, updated_at, width_ft, depth_ft, unit, schema_version, document)
 			values (${crypto.randomUUID()}, ${owner}, 1, now(), 90, 60, 'yd', 3,
-				${sql.json({ ...emptyPlanDocument(), future: true })})`
+				${sql.json({ ...emptySketchDocument(), future: true })})`
 	);
 	await page.reload();
 	await expect(
@@ -130,18 +130,18 @@ test('a plan saved by a newer app asks for a reload', async ({ page, account }) 
 	await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
 });
 
-test('a plan link opened on a new device shows the plan once it arrives', async ({
+test('a sketch link opened on a new device shows the sketch once it arrives', async ({
 	page,
 	browser,
 	baseURL,
 	account
 }) => {
-	const planId = await namedPlan(page, 'Linked');
+	const sketchId = await namedSketch(page, 'Linked');
 	await pushed(page);
 	const context = await browser.newContext({ baseURL, reducedMotion: 'reduce' });
 	const fresh = await context.newPage();
-	// Signing in from the link lands straight on the plan, before the first pull.
-	await fresh.goto(`/sign-in?next=${encodeURIComponent(`/sketches/${planId}`)}`);
+	// Signing in from the link lands straight on the sketch, before the first pull.
+	await fresh.goto(`/sign-in?next=${encodeURIComponent(`/sketches/${sketchId}`)}`);
 	await signIn(fresh, account);
 	await expect(fresh.getByRole('tab', { name: 'Brief' })).toBeVisible({ timeout: 15_000 });
 	await context.close();

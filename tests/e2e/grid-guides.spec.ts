@@ -1,10 +1,10 @@
 import { expect, test } from './fixtures';
-import { createCanvas, createPlanFromCanvas } from './helpers';
+import { createCanvas, createSketchFromCanvas } from './helpers';
 
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Range', width: '50', depth: '100', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Range');
+	await createSketchFromCanvas(page, 'Range');
 });
 
 test('guides every 25 yd label the range and stay after a reload', async ({ page }) => {

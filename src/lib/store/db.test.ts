@@ -1,12 +1,12 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
-import { emptyPlanDocument } from '../model/plan';
+import { emptySketchDocument } from '../model/sketch';
 import { createDb } from './db';
 
-/** A plan as an app before schema version 2 stored it. */
-function v1Plan(id: string) {
-	const { steps, ...brief } = emptyPlanDocument().brief;
+/** A sketch as an app before schema version 2 stored it. */
+function v1Sketch(id: string) {
+	const { steps, ...brief } = emptySketchDocument().brief;
 	void steps;
 	return {
 		id,
@@ -22,14 +22,14 @@ function v1Plan(id: string) {
 		unit: 'yd',
 		schemaVersion: 1,
 		document: {
-			...emptyPlanDocument(),
+			...emptySketchDocument(),
 			brief: { ...brief, stageName: 'Old', procedure: 'Start in box A\nEngage T1' }
 		}
 	};
 }
 
 describe('local database upgrade', () => {
-	it('upgrades plans stored at schema version 1 without marking them dirty', async () => {
+	it('upgrades sketches stored at schema version 1 without marking them dirty', async () => {
 		const name = `test-${crypto.randomUUID()}`;
 		const old = new Dexie(name);
 		old.version(3).stores({
@@ -39,16 +39,19 @@ describe('local database upgrade', () => {
 			matches: 'id, updatedAt, dirty'
 		});
 		const id = crypto.randomUUID();
-		await old.table('plans').add(v1Plan(id));
+		await old.table('plans').add(v1Sketch(id));
 		old.close();
 
 		const db = createDb(name);
-		const plan = await db.sketches.get(id);
-		expect(plan?.schemaVersion).toBe(2);
-		expect(plan?.dirty).toBe(0);
-		expect(plan?.document.brief.stageName).toBe('Old');
-		expect(plan?.document.brief.steps.map((s) => s.text)).toEqual(['Start in box A', 'Engage T1']);
-		expect(plan?.document.brief).not.toHaveProperty('procedure');
+		const sketch = await db.sketches.get(id);
+		expect(sketch?.schemaVersion).toBe(2);
+		expect(sketch?.dirty).toBe(0);
+		expect(sketch?.document.brief.stageName).toBe('Old');
+		expect(sketch?.document.brief.steps.map((s) => s.text)).toEqual([
+			'Start in box A',
+			'Engage T1'
+		]);
+		expect(sketch?.document.brief).not.toHaveProperty('procedure');
 	});
 
 	it('moves plans into the sketches table, unsynced edits included', async () => {
@@ -61,10 +64,10 @@ describe('local database upgrade', () => {
 			matches: 'id, updatedAt, dirty'
 		});
 		const synced = {
-			...v1Plan(crypto.randomUUID()),
+			...v1Sketch(crypto.randomUUID()),
 			schemaVersion: 2,
 			share: null,
-			document: emptyPlanDocument()
+			document: emptySketchDocument()
 		};
 		const unsynced = { ...synced, id: crypto.randomUUID(), version: 0, dirty: 1 };
 		await old.table('plans').bulkAdd([synced, unsynced]);

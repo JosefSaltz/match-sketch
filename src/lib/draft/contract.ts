@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { StageBriefSchema, SYMBOL_SIZES, type StageBrief } from '../model/plan';
+import { StageBriefSchema, SYMBOL_SIZES, type StageBrief } from '../model/sketch';
 import { procedureText } from '../model/procedure';
 
 /**
@@ -25,7 +25,7 @@ export const DraftOutputSchema = z.object({
 });
 export type DraftOutput = z.infer<typeof DraftOutputSchema>;
 
-/** A placement that passed validation: ready to become a plan object. */
+/** A placement that passed validation: ready to become a sketch object. */
 export type Placement = {
 	symbolId: string;
 	x: number;
@@ -62,7 +62,7 @@ const DraftBriefSchema = StageBriefSchema.omit({ steps: true }).extend({
 });
 
 export const DraftRequestSchema = z.object({
-	planId: z.uuid(),
+	sketchId: z.uuid(),
 	description: z.string().trim().min(1).max(MAX_FIELD),
 	brief: DraftBriefSchema,
 	canvas: z.object({

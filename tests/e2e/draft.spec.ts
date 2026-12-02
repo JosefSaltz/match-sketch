@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { bayPoint, createCanvas, createPlanFromCanvas, dragFromPalette } from './helpers';
+import { bayPoint, createCanvas, createSketchFromCanvas, dragFromPalette } from './helpers';
 
 // The draft endpoint is mocked; page.route can't see requests a service worker handles.
 test.use({ serviceWorkers: 'block' });
@@ -26,10 +26,10 @@ async function mockDrafts(page: Page, status: number, body: unknown) {
 	return calls;
 }
 
-async function newPlan(page: Page, procedure = PROCEDURE) {
+async function newSketch(page: Page, procedure = PROCEDURE) {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay 4', width: '30', depth: '30', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay 4');
+	await createSketchFromCanvas(page, 'Bay 4');
 	await page.getByRole('tab', { name: 'Brief' }).click();
 	const field = page.getByRole('tabpanel', { name: 'Brief' }).getByLabel('Stage procedure');
 	await field.fill(procedure);
@@ -50,7 +50,7 @@ async function drafted(page: Page) {
 
 test('a draft lands on an empty bay as one undoable step', async ({ page }) => {
 	const calls = await mockDrafts(page, 200, draft);
-	await newPlan(page);
+	await newSketch(page);
 	const dialog = await drafted(page);
 	await expect(dialog.getByText('Not drawn: the sequence bucket')).toBeVisible();
 	await expect(
@@ -67,7 +67,7 @@ test('a draft over existing objects asks first, and undo brings them back (Revie
 	page
 }) => {
 	await mockDrafts(page, 200, draft);
-	await newPlan(page);
+	await newSketch(page);
 	for (const fx of [0.3, 0.7]) await dragFromPalette(page, 'popper', await bayPoint(page, fx, 0.5));
 	await expect(objects(page)).toHaveCount(2);
 	await page.getByTestId('tool-measure').click();
@@ -96,7 +96,7 @@ test('offline, drafting is unavailable and nothing is sent (Review Focus #5)', a
 	context
 }) => {
 	const calls = await mockDrafts(page, 200, draft);
-	await newPlan(page);
+	await newSketch(page);
 	await context.setOffline(true);
 	const button = page.getByRole('button', { name: 'Draft from text' });
 	await expect(button).toBeDisabled();
@@ -105,7 +105,7 @@ test('offline, drafting is unavailable and nothing is sent (Review Focus #5)', a
 });
 
 test('the daily cap and the pause are explained', async ({ page }) => {
-	await newPlan(page);
+	await newSketch(page);
 	await mockDrafts(page, 429, {
 		code: 'capped',
 		message: "You've used today's 20 drafts. Drafting resets at midnight UTC."
@@ -120,9 +120,9 @@ test('the daily cap and the pause are explained', async ({ page }) => {
 	await expect(dialog.getByText('Drafting is paused for today.')).toBeVisible();
 });
 
-test('a refused draft says so and leaves the plan alone (Review Focus #3)', async ({ page }) => {
+test('a refused draft says so and leaves the sketch alone (Review Focus #3)', async ({ page }) => {
 	await mockDrafts(page, 200, { status: 'refused', objects: [], unrepresentable: [], dropped: [] });
-	await newPlan(page);
+	await newSketch(page);
 	const dialog = await drafted(page);
 	await expect(dialog.getByText(/declined to draft this stage/)).toBeVisible();
 	await expect(dialog.getByRole('button', { name: 'Apply draft' })).toHaveCount(0);
@@ -130,7 +130,7 @@ test('a refused draft says so and leaves the plan alone (Review Focus #3)', asyn
 });
 
 test('a stage without a procedure asks for one first', async ({ page }) => {
-	await newPlan(page, '');
+	await newSketch(page, '');
 	await page.getByRole('button', { name: 'Draft from text' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Draft from text' });
 	await expect(

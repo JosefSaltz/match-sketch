@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MEANINGS } from '../model/plan';
+import { MEANINGS } from '../model/sketch';
 import { MEANING_STYLES, meaningsUsed } from './meanings';
 
 describe('meaning styles', () => {

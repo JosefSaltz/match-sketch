@@ -1,13 +1,13 @@
 import { type Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { bayPoint, createCanvas, createPlanFromCanvas, dragFromPalette } from './helpers';
+import { bayPoint, createCanvas, createSketchFromCanvas, dragFromPalette } from './helpers';
 
 const props = (page: Page) => page.getByRole('tabpanel', { name: 'Properties' });
 
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 	await dragFromPalette(page, 'popper', await bayPoint(page, 0.5, 0.5));
 	await expect(page.getByTestId('object')).toHaveCount(1);
 });

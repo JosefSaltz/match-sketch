@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPlanDocument } from '../model/plan';
+import { emptySketchDocument } from '../model/sketch';
 import { draftProblem, requestDraft } from './client';
 import { draftBrief, type DraftRequest, type DraftResult } from './contract';
 
 const request: DraftRequest = {
-	planId: crypto.randomUUID(),
+	sketchId: crypto.randomUUID(),
 	description: 'Engage the steel.',
-	brief: draftBrief(emptyPlanDocument().brief),
+	brief: draftBrief(emptySketchDocument().brief),
 	canvas: { widthFt: 60, depthFt: 90, unit: 'yd' },
 	symbolSize: 'medium'
 };

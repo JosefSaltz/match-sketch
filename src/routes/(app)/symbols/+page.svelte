@@ -6,7 +6,7 @@
 		CATEGORY_ORDER,
 		type FootprintEntry
 	} from '#lib/catalog/index.js';
-	import { SYMBOL_PX } from '#lib/model/plan.js';
+	import { SYMBOL_PX } from '#lib/model/sketch.js';
 	import FootprintShape from '#lib/ui/FootprintShape.svelte';
 	import Toggle from '#lib/ui/Toggle.svelte';
 	import Wordmark from '#lib/ui/Wordmark.svelte';

@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { createCanvas, createPlanFromCanvas } from './helpers';
+import { createCanvas, createSketchFromCanvas } from './helpers';
 
 test('the home page shows the wordmark in Graduate', async ({ page }) => {
 	await page.goto('/');
@@ -20,6 +20,6 @@ test('no request leaves the app origin', async ({ page, baseURL }) => {
 	});
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 	expect(outside).toEqual([]);
 });

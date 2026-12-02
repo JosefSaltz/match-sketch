@@ -1,4 +1,4 @@
-import { MEANINGS, type Mark, type Meaning } from '../model/plan';
+import { MEANINGS, type Mark, type Meaning } from '../model/sketch';
 
 export type MeaningStyle = {
 	label: string;

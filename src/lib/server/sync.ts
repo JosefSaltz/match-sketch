@@ -8,18 +8,18 @@ import {
 	type SyncTable,
 	type WireRecord
 } from '../sync/wire';
-import { PLAN_SCHEMA_VERSION } from '../model/plan';
+import { SKETCH_SCHEMA_VERSION } from '../model/sketch';
 import type { Share } from '../model/share';
-import { readPlanDocument } from '../model/upgrade';
+import { readSketchDocument } from '../model/upgrade';
 import type { Database } from './db/client';
-import { canvases, matches, plans, shareTokens } from './db/schema';
+import { canvases, matches, sketches, shareTokens } from './db/schema';
 
 type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 type Db = Database | Tx;
 
 type CanvasRow = typeof canvases.$inferSelect;
 type MatchRow = typeof matches.$inferSelect;
-type PlanRow = typeof plans.$inferSelect;
+type SketchRow = typeof sketches.$inferSelect;
 
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 
@@ -56,16 +56,16 @@ function matchRecord(row: MatchRow): ServerRecord {
 }
 
 /** Rows a version 1 app saved go out as version 2 (spec §7.10); newer ones as they are. */
-function upgradedDocument(row: PlanRow): { schemaVersion: number; document: unknown } {
+function upgradedDocument(row: SketchRow): { schemaVersion: number; document: unknown } {
 	if (row.schemaVersion !== 1) return { schemaVersion: row.schemaVersion, document: row.document };
 	try {
-		return { schemaVersion: PLAN_SCHEMA_VERSION, document: readPlanDocument(row.document) };
+		return { schemaVersion: SKETCH_SCHEMA_VERSION, document: readSketchDocument(row.document) };
 	} catch {
 		return { schemaVersion: row.schemaVersion, document: row.document };
 	}
 }
 
-function planRecord(row: PlanRow): ServerRecord {
+function sketchRecord(row: SketchRow): ServerRecord {
 	return {
 		table: 'sketches',
 		id: row.id,
@@ -96,8 +96,8 @@ async function findExisting(db: Db, table: SyncTable, id: string): Promise<Exist
 			return row ? { ownerId: row.ownerId, version: row.version, server: matchRecord(row) } : null;
 		}
 		case 'sketches': {
-			const [row] = await db.select().from(plans).where(eq(plans.id, id)).for('update');
-			return row ? { ownerId: row.ownerId, version: row.version, server: planRecord(row) } : null;
+			const [row] = await db.select().from(sketches).where(eq(sketches.id, id)).for('update');
+			return row ? { ownerId: row.ownerId, version: row.version, server: sketchRecord(row) } : null;
 		}
 	}
 }
@@ -128,7 +128,7 @@ function fields(record: WireRecord) {
 		case 'sketches': {
 			const { matchId, stageOrder, sourceCanvasId, widthFt, depthFt, unit } = record;
 			const { document } = record;
-			const schemaVersion = PLAN_SCHEMA_VERSION;
+			const schemaVersion = SKETCH_SCHEMA_VERSION;
 			return {
 				table: record.table,
 				values: {
@@ -167,10 +167,10 @@ async function insertRecord(db: Db, ownerId: string, record: WireRecord): Promis
 						.onConflictDoNothing()
 						.returning({ id: matches.id })
 				: await db
-						.insert(plans)
+						.insert(sketches)
 						.values({ ...base, ...f.values })
 						.onConflictDoNothing()
-						.returning({ id: plans.id });
+						.returning({ id: sketches.id });
 	return inserted.length > 0;
 }
 
@@ -188,15 +188,15 @@ async function updateRecord(db: Db, record: WireRecord, version: number): Promis
 			.where(eq(matches.id, record.id));
 	} else {
 		await db
-			.update(plans)
+			.update(sketches)
 			.set({ ...f.values, version })
-			.where(eq(plans.id, record.id));
+			.where(eq(sketches.id, record.id));
 	}
 }
 
 /**
  * Whether the record may use its share token: the token must be this owner's (the first push
- * of a token claims it for good) and no other plan or match may hold it.
+ * of a token claims it for good) and no other sketch or match may hold it.
  */
 async function tokenAllowed(db: Db, ownerId: string, record: WireRecord): Promise<boolean> {
 	if (record.table === 'canvases' || !record.share) return true;
@@ -209,12 +209,12 @@ async function tokenAllowed(db: Db, ownerId: string, record: WireRecord): Promis
 		.where(eq(shareTokens.token, token));
 	if (claim?.ownerId !== ownerId) return false;
 	// Only the record itself is left out, in its own table.
-	const otherPlan = record.table === 'sketches' ? ne(plans.id, record.id) : undefined;
+	const otherSketch = record.table === 'sketches' ? ne(sketches.id, record.id) : undefined;
 	const otherMatch = record.table === 'matches' ? ne(matches.id, record.id) : undefined;
 	const [p] = await db
-		.select({ id: plans.id })
-		.from(plans)
-		.where(and(eq(plans.shareId, token), otherPlan))
+		.select({ id: sketches.id })
+		.from(sketches)
+		.where(and(eq(sketches.shareId, token), otherSketch))
 		.limit(1);
 	if (p) return false;
 	const [m] = await db
@@ -302,9 +302,9 @@ export async function pullChanges(
 					.limit(take),
 				tx
 					.select()
-					.from(plans)
-					.where(and(eq(plans.ownerId, ownerId), gt(plans.changeSeq, cursor)))
-					.orderBy(asc(plans.changeSeq))
+					.from(sketches)
+					.where(and(eq(sketches.ownerId, ownerId), gt(sketches.changeSeq, cursor)))
+					.orderBy(asc(sketches.changeSeq))
 					.limit(take)
 			]),
 		{ isolationLevel: 'repeatable read', accessMode: 'read only' }
@@ -312,7 +312,7 @@ export async function pullChanges(
 	const changes = [
 		...c.map((row) => ({ seq: row.changeSeq, record: canvasRecord(row) })),
 		...m.map((row) => ({ seq: row.changeSeq, record: matchRecord(row) })),
-		...p.map((row) => ({ seq: row.changeSeq, record: planRecord(row) }))
+		...p.map((row) => ({ seq: row.changeSeq, record: sketchRecord(row) }))
 	].sort((a, b) => a.seq - b.seq);
 	const page = changes.slice(0, limit);
 	return {

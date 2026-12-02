@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const SHARE_TOKEN = /^[A-Za-z0-9_-]{22}$/;
 
 /**
- * A plan's or match's read-only link. The token stays while sharing is turned off and on, so
+ * A sketch's or match's read-only link. The token stays while sharing is turned off and on, so
  * printed QR codes keep working; only resetting the link replaces it.
  */
 export const ShareSchema = z.object({ id: z.string().regex(SHARE_TOKEN), on: z.boolean() });

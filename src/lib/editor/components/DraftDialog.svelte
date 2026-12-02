@@ -44,13 +44,13 @@
 		result = null;
 		pending = true;
 		const outcome = await requestDraft({
-			planId: editor.plan.id,
+			sketchId: editor.sketch.id,
 			description,
 			brief: draftBrief(editor.doc.brief),
 			canvas: {
-				widthFt: editor.plan.widthFt,
-				depthFt: editor.plan.depthFt,
-				unit: editor.plan.unit
+				widthFt: editor.sketch.widthFt,
+				depthFt: editor.sketch.depthFt,
+				unit: editor.sketch.unit
 			},
 			symbolSize: editor.doc.display.symbolSize
 		});

@@ -1,11 +1,11 @@
 import { stepsFromText } from '../model/procedure';
 import { describe, expect, it } from 'vitest';
-import { emptyPlanDocument } from '../model/plan';
+import { emptySketchDocument } from '../model/sketch';
 import {
 	defaultTileScale,
-	layoutPlan,
+	layoutSketch,
 	tileGrid,
-	type PlanPrintInput,
+	type SketchPrintInput,
 	type PrintPage
 } from './layout';
 import { MARGIN_PX, pageSize } from './page';
@@ -15,7 +15,7 @@ import { wrapText, type Measure } from './wrap';
 const measure: Measure = (text, px) => text.length * px * 0.5;
 
 const brief = {
-	...emptyPlanDocument().brief,
+	...emptySketchDocument().brief,
 	stageNumber: '3',
 	stageName: 'Bunker Down',
 	startPosition: 'Standing in Box A',
@@ -25,7 +25,7 @@ const brief = {
 	parTime: '120 s'
 };
 
-function input(extra: Partial<PlanPrintInput> = {}): PlanPrintInput {
+function input(extra: Partial<SketchPrintInput> = {}): SketchPrintInput {
 	return {
 		title: 'Bunker Down',
 		stageNumber: '3',
@@ -57,9 +57,9 @@ describe('wrapText', () => {
 	});
 });
 
-describe('layoutPlan', () => {
+describe('layoutSketch', () => {
 	it('fits a short stage on one page in layout B order', () => {
-		const pages = layoutPlan(input(), measure);
+		const pages = layoutSketch(input(), measure);
 		expect(pages).toHaveLength(1);
 		const p = pages[0];
 		if (p.kind !== 'stage') throw new Error('expected a stage page');
@@ -85,7 +85,7 @@ describe('layoutPlan', () => {
 	});
 
 	it('does not double-number steps the MD numbered', () => {
-		const [p] = layoutPlan(
+		const [p] = layoutSketch(
 			input({ brief: { ...brief, steps: stepsFromText([], '1. Start\n\n2) Move') } }),
 			measure
 		);
@@ -94,7 +94,7 @@ describe('layoutPlan', () => {
 	});
 
 	it('moves a long procedure and the notes to page 2 with a pointer', () => {
-		const pages = layoutPlan(
+		const pages = layoutSketch(
 			input({ brief: { ...brief, steps: stepsFromText([], lines(40)) } }),
 			measure
 		);
@@ -107,7 +107,7 @@ describe('layoutPlan', () => {
 	});
 
 	it('continues a procedure longer than a page onto page 3', () => {
-		const pages = layoutPlan(
+		const pages = layoutSketch(
 			input({ brief: { ...brief, steps: stepsFromText([], lines(90)) } }),
 			measure
 		);
@@ -119,7 +119,7 @@ describe('layoutPlan', () => {
 	});
 
 	it('numbers footers page x of y', () => {
-		const pages = layoutPlan(
+		const pages = layoutSketch(
 			input({ brief: { ...brief, steps: stepsFromText([], lines(40)) } }),
 			measure
 		);
@@ -128,7 +128,7 @@ describe('layoutPlan', () => {
 	});
 
 	it('lays out landscape pages wider than tall', () => {
-		const [p] = layoutPlan(input({ orientation: 'landscape' }), measure);
+		const [p] = layoutSketch(input({ orientation: 'landscape' }), measure);
 		if (p.kind !== 'stage') throw new Error('expected a stage page');
 		expect(p.diagram.width).toBeGreaterThan(p.diagram.height);
 		expect(p.diagram.x + p.diagram.width).toBeLessThanOrEqual(
@@ -137,7 +137,7 @@ describe('layoutPlan', () => {
 	});
 
 	it('adds one page per tile after the overview in tile mode', () => {
-		const pages = layoutPlan(
+		const pages = layoutSketch(
 			input({ canvas: { widthFt: 120, depthFt: 900 }, mode: { tileScaleFtPerIn: 30 } }),
 			measure
 		);
@@ -150,7 +150,7 @@ describe('layoutPlan', () => {
 	});
 });
 
-describe('layoutPlan edge cases (final review)', () => {
+describe('layoutSketch edge cases (final review)', () => {
 	const stage = (pages: PrintPage[]) => {
 		const p = pages[0];
 		if (p.kind !== 'stage') throw new Error('expected a stage page');
@@ -159,8 +159,8 @@ describe('layoutPlan edge cases (final review)', () => {
 
 	it('puts the QR code to a shared link at the right of the stage header', () => {
 		const link = 'https://ms.example/s/AbCdEfGhIjKlMnOpQrStUv';
-		const [plain] = layoutPlan(input(), measure);
-		const [shared] = layoutPlan(input({ link }), measure);
+		const [plain] = layoutSketch(input(), measure);
+		const [shared] = layoutSketch(input({ link }), measure);
 		expect(plain.header.qr).toBeNull();
 		const qr = shared.header.qr!;
 		expect(qr.link).toBe(link);
@@ -174,7 +174,7 @@ describe('layoutPlan edge cases (final review)', () => {
 		expect(qr.caption.lines).toEqual(['Scan for the', 'walkthrough']);
 		expect(qr.caption.x + qr.caption.width).toBeLessThanOrEqual(qr.rect.x);
 		// The title area ends before the caption.
-		const long = layoutPlan(
+		const long = layoutSketch(
 			input({ link, title: 'A very long stage name '.repeat(4) }),
 			measure
 		)[0];
@@ -185,7 +185,7 @@ describe('layoutPlan edge cases (final review)', () => {
 
 	it('cuts a long match line before the QR code', () => {
 		const link = 'https://ms.example/s/AbCdEfGhIjKlMnOpQrStUv';
-		const [p] = layoutPlan(
+		const [p] = layoutSketch(
 			input({ link, matchName: 'A very long match name '.repeat(6) }),
 			measure
 		);
@@ -197,18 +197,18 @@ describe('layoutPlan edge cases (final review)', () => {
 
 	it('prints the QR code only on the stage page, not continued or tile pages', () => {
 		const link = 'https://ms.example/s/AbCdEfGhIjKlMnOpQrStUv';
-		const long = layoutPlan(
+		const long = layoutSketch(
 			input({ link, brief: { ...brief, steps: stepsFromText([], lines(40)) } }),
 			measure
 		);
 		expect(long.map((p) => p.header.qr !== null)).toEqual([true, false]);
-		const tiled = layoutPlan(input({ link, mode: { tileScaleFtPerIn: 10 } }), measure);
+		const tiled = layoutSketch(input({ link, mode: { tileScaleFtPerIn: 10 } }), measure);
 		expect(tiled.filter((p) => p.header.qr !== null).map((p) => p.kind)).toEqual(['stage']);
 	});
 
 	it('shrinks a long stage name to fit the header', () => {
 		const title = 'Moving Targets Through The Shoot House Of Horrors And Back Again Twice';
-		const p = stage(layoutPlan(input({ title }), measure));
+		const p = stage(layoutSketch(input({ title }), measure));
 		expect(p.header.titleFontPx).toBeLessThan(24);
 		const room = p.header.rect.x + p.header.rect.width - p.header.titleX - 8;
 		expect(measure(p.header.title.toUpperCase(), p.header.titleFontPx, true)).toBeLessThanOrEqual(
@@ -217,7 +217,7 @@ describe('layoutPlan edge cases (final review)', () => {
 	});
 
 	it('widens the number block for a long stage number', () => {
-		const p = stage(layoutPlan(input({ stageNumber: 'Classifier 99-11' }), measure));
+		const p = stage(layoutSketch(input({ stageNumber: 'Classifier 99-11' }), measure));
 		const h = p.header;
 		expect(h.numberBlockWidth).toBeGreaterThanOrEqual(
 			measure('Classifier 99-11', h.numberFontPx, true) + 12
@@ -227,7 +227,7 @@ describe('layoutPlan edge cases (final review)', () => {
 
 	it('lets the facts strip grow to show a long fact in full', () => {
 		const gunReady = 'Rifle loaded, chamber empty, safety on, held at port arms. '.repeat(4).trim();
-		const p = stage(layoutPlan(input({ brief: { ...brief, gunReady } }), measure));
+		const p = stage(layoutSketch(input({ brief: { ...brief, gunReady } }), measure));
 		const shown = p.facts[1].block.lines.join(' ');
 		expect(shown).not.toContain('…');
 		expect(shown.replace(/\s+/g, ' ')).toBe(gunReady);
@@ -237,7 +237,7 @@ describe('layoutPlan edge cases (final review)', () => {
 		const gunReady = 'Shotgun empty, staged on the table in SA-2 with the action open. '
 			.repeat(30)
 			.trim();
-		const pages = layoutPlan(input({ brief: { ...brief, gunReady } }), measure);
+		const pages = layoutSketch(input({ brief: { ...brief, gunReady } }), measure);
 		const first = stage(pages);
 		expect(first.pointer).toMatch(/on page 2$/);
 		const rest = pages

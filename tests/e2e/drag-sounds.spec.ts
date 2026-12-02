@@ -1,6 +1,6 @@
 import { type Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { bayPoint, createCanvas, createPlanFromCanvas, dragFromPalette } from './helpers';
+import { bayPoint, createCanvas, createSketchFromCanvas, dragFromPalette } from './helpers';
 
 /** Replaces Web Audio with a stub that counts clicks (each oscillator start). */
 async function countClicks(page: Page) {
@@ -63,7 +63,7 @@ test.beforeEach(async ({ page }) => {
 	await countClicks(page);
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 	await page.getByRole('combobox', { name: 'Snap' }).selectOption({ label: '1 yd' });
 	await dragFromPalette(page, 'popper', await bayPoint(page, 0.3, 0.5));
 });

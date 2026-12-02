@@ -2,11 +2,11 @@ import { targetsText } from '../brief/tally';
 import { depthMapFor } from '../geometry/depth-map';
 import { formatMatchDate } from '../matches/format';
 import { shareUrl, type Share } from '../model/share';
-import { effectiveStageNumber, type PlanRecord } from '../store/records';
-import type { PlanPrintInput } from './layout';
+import { effectiveStageNumber, type SketchRecord } from '../store/records';
+import type { SketchPrintInput } from './layout';
 import type { Orientation } from './page';
 
-/** What printing needs to know about the plan's match, if it has one. */
+/** What printing needs to know about the sketch's match, if it has one. */
 export type PrintMatch = {
 	name: string;
 	date: string;
@@ -15,24 +15,24 @@ export type PrintMatch = {
 	share?: Share | null;
 };
 
-/** Everything `layoutPlan` needs for one plan. */
+/** Everything `layoutSketch` needs for one sketch. */
 export function printInput(
-	plan: PlanRecord,
+	sketch: SketchRecord,
 	match: PrintMatch | null,
-	opts: { orientation: Orientation; mode: PlanPrintInput['mode'] },
+	opts: { orientation: Orientation; mode: SketchPrintInput['mode'] },
 	link: string | null = null
-): PlanPrintInput {
-	const brief = plan.document.brief;
+): SketchPrintInput {
+	const brief = sketch.document.brief;
 	return {
 		title: brief.stageName.trim() || 'Untitled stage',
-		stageNumber: effectiveStageNumber(plan, match?.order ?? null),
+		stageNumber: effectiveStageNumber(sketch, match?.order ?? null),
 		matchName: match?.name ?? brief.matchName.trim(),
 		date: match?.date ? formatMatchDate(match.date) : '',
 		brief,
-		targets: targetsText(plan.document),
-		canvas: { widthFt: plan.widthFt, depthFt: plan.depthFt },
-		depth: depthMapFor(plan.document.scaleBreaks, plan.depthFt),
-		unit: plan.unit,
+		targets: targetsText(sketch.document),
+		canvas: { widthFt: sketch.widthFt, depthFt: sketch.depthFt },
+		depth: depthMapFor(sketch.document.scaleBreaks, sketch.depthFt),
+		unit: sketch.unit,
 		orientation: opts.orientation,
 		mode: opts.mode,
 		link
@@ -45,10 +45,10 @@ export function printInput(
  */
 export function stageLink(
 	origin: string,
-	plan: Pick<PlanRecord, 'id' | 'share'>,
+	sketch: Pick<SketchRecord, 'id' | 'share'>,
 	match: { share?: Share | null } | null
 ): string | null {
-	if (plan.share?.on) return shareUrl(origin, plan.share.id);
-	if (match?.share?.on) return shareUrl(origin, match.share.id, plan.id);
+	if (sketch.share?.on) return shareUrl(origin, sketch.share.id);
+	if (match?.share?.on) return shareUrl(origin, match.share.id, sketch.id);
 	return null;
 }

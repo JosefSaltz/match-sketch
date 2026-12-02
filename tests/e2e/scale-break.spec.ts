@@ -1,6 +1,6 @@
 import { type Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { bayPoint, createCanvas, createPlanFromCanvas, dragFromPalette } from './helpers';
+import { bayPoint, createCanvas, createSketchFromCanvas, dragFromPalette } from './helpers';
 
 const props = (page: Page) => page.getByRole('tabpanel', { name: 'Properties' });
 
@@ -28,7 +28,7 @@ async function popperAt(page: Page, x: number, y: number) {
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Long bay', width: '40', depth: '300', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Long bay');
+	await createSketchFromCanvas(page, 'Long bay');
 	await page.getByRole('combobox', { name: 'Snap' }).selectOption({ label: '1 yd' });
 });
 

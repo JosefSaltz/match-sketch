@@ -4,7 +4,7 @@
 
 	let { editor }: { editor: EditorState } = $props();
 
-	const bar = $derived(scaleBar(editor.viewport.scale, editor.plan.unit));
+	const bar = $derived(scaleBar(editor.viewport.scale, editor.sketch.unit));
 	const x = 16;
 	const y = $derived(editor.screen.height - 16);
 </script>

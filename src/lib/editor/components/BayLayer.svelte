@@ -23,7 +23,7 @@
 	});
 
 	const sy = (y: number) => worldToScreen({ x: 0, y }, editor.viewport).y;
-	const unit = $derived(editor.plan.unit);
+	const unit = $derived(editor.sketch.unit);
 
 	/** The strip: from the break line (bottom) to the end of the bay (top), in screen px. */
 	const strip = $derived(

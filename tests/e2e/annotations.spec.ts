@@ -3,7 +3,7 @@ import { expect, test } from './fixtures';
 import {
 	bayPoint,
 	createCanvas,
-	createPlanFromCanvas,
+	createSketchFromCanvas,
 	dragFromPalette,
 	type Point
 } from './helpers';
@@ -21,7 +21,7 @@ async function placeLabel(page: Page, fx: number, fy: number) {
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '50', depth: '25', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 });
 
 test.describe('text labels', () => {

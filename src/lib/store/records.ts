@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { LengthUnit } from '../geometry/units';
-import type { PLAN_SCHEMA_VERSION, PlanDocument } from '../model/plan';
+import type { SKETCH_SCHEMA_VERSION, SketchDocument } from '../model/sketch';
 import type { Share } from '../model/share';
 
 /** Fields every user-editable record carries so it can sync later (Plan 5). */
@@ -21,20 +21,20 @@ export type CanvasRecord = SyncMeta & {
 	unit: LengthUnit;
 };
 
-export type PlanRecord = SyncMeta & {
+export type SketchRecord = SyncMeta & {
 	matchId: string | null;
 	stageOrder: number | null;
 	sourceCanvasId: string | null;
 	widthFt: number;
 	depthFt: number;
 	unit: LengthUnit;
-	schemaVersion: typeof PLAN_SCHEMA_VERSION;
-	document: PlanDocument;
-	/** Its read-only link (spec §7.11); a copy of the plan never takes it. */
+	schemaVersion: typeof SKETCH_SCHEMA_VERSION;
+	document: SketchDocument;
+	/** Its read-only link (spec §7.11); a copy of the sketch never takes it. */
 	share: Share | null;
 };
 
-/** A match groups stage plans; its plans point at it with `matchId` and are ordered by `stageOrder`. */
+/** A match groups stage sketches; its sketches point at it with `matchId` and are ordered by `stageOrder`. */
 export type MatchRecord = SyncMeta & {
 	name: string;
 	/** `YYYY-MM-DD`, or '' when the match has no date yet. */
@@ -76,25 +76,25 @@ export function newSyncMeta(): SyncMeta {
 }
 
 /**
- * The stage number to show: the one typed in the brief, else the plan's 1-based place in its
- * match's order (`matchOrder`: plan ids in stage order), else ''.
+ * The stage number to show: the one typed in the brief, else the sketch's 1-based place in its
+ * match's order (`matchOrder`: sketch ids in stage order), else ''.
  */
 export function effectiveStageNumber(
-	plan: Pick<PlanRecord, 'id' | 'document'>,
+	sketch: Pick<SketchRecord, 'id' | 'document'>,
 	matchOrder: string[] | null
 ): string {
-	const typed = plan.document.brief.stageNumber.trim();
+	const typed = sketch.document.brief.stageNumber.trim();
 	if (typed) return typed;
-	const i = matchOrder ? matchOrder.indexOf(plan.id) : -1;
+	const i = matchOrder ? matchOrder.indexOf(sketch.id) : -1;
 	return i >= 0 ? String(i + 1) : '';
 }
 
-export function planTitle(
-	plan: Pick<PlanRecord, 'document'>,
-	stageNumber: string = plan.document.brief.stageNumber
+export function sketchTitle(
+	sketch: Pick<SketchRecord, 'document'>,
+	stageNumber: string = sketch.document.brief.stageNumber
 ): string {
 	const n = stageNumber.trim();
-	const name = plan.document.brief.stageName.trim();
+	const name = sketch.document.brief.stageName.trim();
 	if (n && name) return `Stage ${n} — ${name}`;
 	if (n) return `Stage ${n}`;
 	return name || 'Untitled stage';

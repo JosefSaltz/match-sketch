@@ -2,7 +2,7 @@ import { getEntry, type CatalogEntry } from '../catalog/index';
 import { snapPoint } from '../geometry/snap';
 import { normalizeDegrees } from '../geometry/transform';
 import type { CanvasSize, Point } from '../geometry/types';
-import type { Anchor, PlanDocument, PlanObject } from '../model/plan';
+import type { Anchor, SketchDocument, SketchObject } from '../model/sketch';
 import { nextLabel } from './labels';
 import { pruneMarks } from './walkthrough';
 
@@ -11,7 +11,7 @@ const MAX_COUNT = 99;
 const MAX_LABEL = 24;
 
 export type ObjectPatch = Partial<
-	Pick<PlanObject, 'x' | 'y' | 'rotation' | 'label' | 'count' | 'widthFt' | 'depthFt'>
+	Pick<SketchObject, 'x' | 'y' | 'rotation' | 'label' | 'count' | 'widthFt' | 'depthFt'>
 >;
 
 export function clampInside(p: Point, canvas: CanvasSize): Point {
@@ -21,20 +21,20 @@ export function clampInside(p: Point, canvas: CanvasSize): Point {
 	};
 }
 
-function topZ(objects: PlanObject[]): number {
+function topZ(objects: SketchObject[]): number {
 	return objects.length ? Math.max(...objects.map((o) => o.z)) + 1 : 0;
 }
 
 export function addObject(
-	doc: PlanDocument,
+	doc: SketchDocument,
 	entry: CatalogEntry,
 	at: Point,
 	canvas: CanvasSize,
 	step: number | null
-): { doc: PlanDocument; id: string } {
+): { doc: SketchDocument; id: string } {
 	const { x, y } = clampInside(snapPoint(at, step), canvas);
 	const id = crypto.randomUUID();
-	const obj: PlanObject = { id, symbolId: entry.id, x, y, rotation: 0, z: topZ(doc.objects) };
+	const obj: SketchObject = { id, symbolId: entry.id, x, y, rotation: 0, z: topZ(doc.objects) };
 	if (entry.countable) obj.count = 1;
 	if (entry.kind === 'footprint') {
 		obj.widthFt = entry.footprint.widthFt;
@@ -50,11 +50,11 @@ export function addObject(
  * stopped at the bay edge so the group keeps its shape. Ends attached to objects stay attached.
  */
 export function moveItems(
-	doc: PlanDocument,
+	doc: SketchDocument,
 	ids: string[],
 	delta: Point,
 	canvas: CanvasSize
-): PlanDocument {
+): SketchDocument {
 	const selected = new Set(ids);
 	const points: Point[] = doc.objects.filter((o) => selected.has(o.id));
 	for (const a of doc.annotations) {
@@ -87,16 +87,16 @@ export function moveItems(
 }
 
 export function setObjectProps(
-	doc: PlanDocument,
+	doc: SketchDocument,
 	id: string,
 	patch: ObjectPatch,
 	canvas: CanvasSize
-): PlanDocument {
+): SketchDocument {
 	return {
 		...doc,
 		objects: doc.objects.map((o) => {
 			if (o.id !== id) return o;
-			const next: PlanObject = { ...o, ...patch };
+			const next: SketchObject = { ...o, ...patch };
 			if (patch.rotation !== undefined) next.rotation = normalizeDegrees(patch.rotation);
 			if (patch.count !== undefined) {
 				next.count = Math.min(MAX_COUNT, Math.max(1, Math.round(patch.count)));
@@ -118,7 +118,7 @@ export function setObjectProps(
  * Deletes objects and annotations by id. A line attached to a deleted object keeps its end where
  * the object was, as a free point, so the MD's line survives (undo restores the attachment).
  */
-export function deleteItems(doc: PlanDocument, ids: string[]): PlanDocument {
+export function deleteItems(doc: SketchDocument, ids: string[]): SketchDocument {
 	const remove = new Set(ids);
 	const gone = new Map(doc.objects.filter((o) => remove.has(o.id)).map((o) => [o.id, o]));
 	const detach = (end: Anchor): Anchor => {
@@ -136,17 +136,17 @@ export function deleteItems(doc: PlanDocument, ids: string[]): PlanDocument {
 }
 
 export function duplicateObjects(
-	doc: PlanDocument,
+	doc: SketchDocument,
 	ids: string[],
 	offset: Point,
 	canvas: CanvasSize
-): { doc: PlanDocument; ids: string[] } {
+): { doc: SketchDocument; ids: string[] } {
 	const wanted = new Set(ids);
 	const objects = [...doc.objects];
 	const newIds: string[] = [];
 	for (const source of doc.objects) {
 		if (!wanted.has(source.id)) continue;
-		const copy: PlanObject = {
+		const copy: SketchObject = {
 			...source,
 			id: crypto.randomUUID(),
 			...clampInside({ x: source.x + offset.x, y: source.y + offset.y }, canvas),
@@ -163,7 +163,7 @@ export function duplicateObjects(
 	return { doc: { ...doc, objects }, ids: newIds };
 }
 
-export function reorder(doc: PlanDocument, id: string, to: 'front' | 'back'): PlanDocument {
+export function reorder(doc: SketchDocument, id: string, to: 'front' | 'back'): SketchDocument {
 	if (!doc.objects.length) return doc;
 	const zs = doc.objects.map((o) => o.z);
 	const z = to === 'front' ? Math.max(...zs) + 1 : Math.min(...zs) - 1;

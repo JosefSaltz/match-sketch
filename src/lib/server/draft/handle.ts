@@ -38,7 +38,7 @@ export async function handleDraft(options: {
 
 	const reservation = await reserveDraft(db, {
 		ownerId,
-		planId: request.planId,
+		sketchId: request.sketchId,
 		request,
 		cap,
 		ceilingUsd

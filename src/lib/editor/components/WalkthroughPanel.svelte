@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getEntry } from '#lib/catalog/index.js';
-	import { MEANINGS } from '#lib/model/plan.js';
+	import { MEANINGS } from '#lib/model/sketch.js';
 	import { displaySteps } from '#lib/model/procedure.js';
 	import Button from '#lib/ui/Button.svelte';
 	import MeaningBadge from '#lib/walkthrough/MeaningBadge.svelte';

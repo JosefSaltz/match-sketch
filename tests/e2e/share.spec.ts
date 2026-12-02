@@ -1,13 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { createCanvas, createMatch, createPlanFromCanvas } from './helpers';
+import { createCanvas, createMatch, createSketchFromCanvas } from './helpers';
 
 const LINK = /\/s\/[A-Za-z0-9_-]{22}$/;
 
-async function newPlan(page: Page) {
+async function newSketch(page: Page) {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay 4', width: '30', depth: '20', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay 4');
+	await createSketchFromCanvas(page, 'Bay 4');
 }
 
 function shareDialog(page: Page, title: string) {
@@ -19,7 +19,7 @@ async function link(page: Page, title: string): Promise<string> {
 }
 
 test('a stage gets a link that survives turning sharing off and on', async ({ page }) => {
-	await newPlan(page);
+	await newSketch(page);
 	await page.getByRole('button', { name: 'Share' }).click();
 	const dialog = shareDialog(page, 'Share stage');
 	const toggle = dialog.getByRole('switch', { name: 'Anyone with the link can view' });
@@ -35,7 +35,7 @@ test('a stage gets a link that survives turning sharing off and on', async ({ pa
 	await toggle.check();
 	expect(await link(page, 'Share stage')).toBe(first);
 
-	// The link is saved with the plan.
+	// The link is saved with the sketch.
 	await dialog.getByRole('button', { name: 'Done' }).click();
 	await page.reload();
 	await page.getByRole('button', { name: 'Share' }).click();
@@ -43,7 +43,7 @@ test('a stage gets a link that survives turning sharing off and on', async ({ pa
 });
 
 test('resetting the link warns about printed QR codes and makes a new one', async ({ page }) => {
-	await newPlan(page);
+	await newSketch(page);
 	await page.getByRole('button', { name: 'Share' }).click();
 	const dialog = shareDialog(page, 'Share stage');
 	await dialog.getByRole('switch').check();
@@ -61,7 +61,7 @@ test('resetting the link warns about printed QR codes and makes a new one', asyn
 });
 
 test('offline, sharing says it takes effect once synced', async ({ page, context }) => {
-	await newPlan(page);
+	await newSketch(page);
 	await context.setOffline(true);
 	await page.getByRole('button', { name: 'Share' }).click();
 	await expect(shareDialog(page, 'Share stage')).toContainText(

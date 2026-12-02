@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { targetsTally } from '#lib/brief/tally.js';
 	import { resolve } from '$app/paths';
-	import type { StageBrief } from '#lib/model/plan.js';
+	import type { StageBrief } from '#lib/model/sketch.js';
 	import { procedureText } from '#lib/model/procedure.js';
 	import Button from '#lib/ui/Button.svelte';
 	import Field from '#lib/ui/Field.svelte';
@@ -15,7 +15,7 @@
 	const tally = $derived(targetsTally(editor.doc.objects));
 	/** In a match, an empty stage number shows the number the match order gives. */
 	const matchOrderHint = $derived.by(() => {
-		const i = editor.match?.order.indexOf(editor.plan.id) ?? -1;
+		const i = editor.match?.order.indexOf(editor.sketch.id) ?? -1;
 		return i >= 0 ? `${i + 1} (match order)` : undefined;
 	});
 
@@ -85,7 +85,7 @@
 <div class="grid gap-3">
 	{#each BEFORE_TARGETS as row (row.key)}
 		{#if row.key === 'matchName' && editor.match}
-			<!-- A plan in a match takes the match's name; it is edited on the match screen. -->
+			<!-- A sketch in a match takes the match's name; it is edited on the match screen. -->
 			<div class="grid gap-1">
 				<span class="text-sm text-muted">Match name</span>
 				<a

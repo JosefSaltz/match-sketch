@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { bayPoint, createCanvas, createPlanFromCanvas, dragFromPalette } from './helpers';
+import { bayPoint, createCanvas, createSketchFromCanvas, dragFromPalette } from './helpers';
 
 const panel = (page: Page, name: string) => page.getByRole('tabpanel', { name });
 
@@ -28,7 +28,7 @@ const highlights = (page: Page) => page.locator('[data-stage] [data-highlight]')
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await createCanvas(page, { name: 'Bay A', width: '30', depth: '20', unit: 'Yards' });
-	await createPlanFromCanvas(page, 'Bay A');
+	await createSketchFromCanvas(page, 'Bay A');
 });
 
 test('without a procedure the walkthrough asks for one', async ({ page }) => {

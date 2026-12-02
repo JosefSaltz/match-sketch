@@ -1,4 +1,4 @@
-import type { PlanDocument } from '../model/plan';
+import type { SketchDocument } from '../model/sketch';
 import type { MatchSketchDB } from '../store/db';
 import { nextStageOrder } from '../store/matches';
 import {
@@ -6,7 +6,7 @@ import {
 	now as timestamp,
 	type CanvasRecord,
 	type MatchRecord,
-	type PlanRecord
+	type SketchRecord
 } from '../store/records';
 import {
 	getSetting,
@@ -44,13 +44,13 @@ export type SyncOutcome = {
 	/** Records a pull changed on this device, so open screens can re-read them. */
 	changed: { table: SyncTable; id: string }[];
 	conflicts: ConflictCopy[];
-	/** A pulled plan was saved by a newer app; this one must reload to show it. */
+	/** A pulled sketch was saved by a newer app; this one must reload to show it. */
 	needsReload: boolean;
 	/** Dirty records the server refused (another user's id) or that fail validation. */
 	stuck: number;
 };
 
-type AnyRecord = CanvasRecord | MatchRecord | PlanRecord;
+type AnyRecord = CanvasRecord | MatchRecord | SketchRecord;
 type Dirty = { table: SyncTable; record: AnyRecord };
 
 const tableOf = (db: MatchSketchDB, table: SyncTable) => db.table<AnyRecord, string>(table);
@@ -73,14 +73,14 @@ export function conflictName(name: string, at: Date): string {
 
 function recordName(table: SyncTable, record: AnyRecord): string {
 	if (table === 'sketches') {
-		return (record as PlanRecord).document.brief.stageName.trim() || 'Untitled stage';
+		return (record as SketchRecord).document.brief.stageName.trim() || 'Untitled stage';
 	}
 	return (record as CanvasRecord | MatchRecord).name;
 }
 
 async function dirtyRecords(db: MatchSketchDB): Promise<Dirty[]> {
 	const all: Dirty[] = [];
-	// Canvases and matches first, so a device's plans arrive after what they point at.
+	// Canvases and matches first, so a device's sketches arrive after what they point at.
 	for (const table of SYNC_TABLES) {
 		const records = await tableOf(db, table).where('dirty').equals(1).toArray();
 		all.push(...records.map((record) => ({ table, record })));
@@ -115,7 +115,7 @@ async function applyConflict(
 	try {
 		fromServer(server);
 	} catch {
-		// A plan from a newer app: this one can't hold it, so it keeps its own version (still
+		// A sketch from a newer app: this one can't hold it, so it keeps its own version (still
 		// dirty) and makes no copy; syncing pauses until the reload brings the newer app.
 		return { copy: null, needsReload: true };
 	}
@@ -125,13 +125,13 @@ async function applyConflict(
 		const meta = { ...newSyncMeta(), updatedAt: timestamp() };
 		let record: AnyRecord;
 		if (sent.table === 'sketches') {
-			const plan = current as PlanRecord;
+			const sketch = current as SketchRecord;
 			record = {
-				...plan,
+				...sketch,
 				...meta,
-				stageOrder: plan.matchId ? await nextStageOrder(db, plan.matchId) : null,
+				stageOrder: sketch.matchId ? await nextStageOrder(db, sketch.matchId) : null,
 				share: null,
-				document: { ...plan.document, brief: { ...plan.document.brief, stageName: name } }
+				document: { ...sketch.document, brief: { ...sketch.document.brief, stageName: name } }
 			};
 		} else if (sent.table === 'matches') {
 			record = { ...(current as MatchRecord), ...meta, name, share: null };
@@ -157,19 +157,19 @@ async function registerConflicts(db: MatchSketchDB, copies: ConflictCopy[]): Pro
 }
 
 /**
- * Saves `document` as a conflicted copy of plan `planId`: for an edit made in an open editor on a
+ * Saves `document` as a conflicted copy of sketch `sketchId`: for an edit made in an open editor on a
  * version a pull or conflict has since replaced, so neither version is lost (spec §7.9).
  */
 export async function keepAsConflictedCopy(
 	db: MatchSketchDB,
-	planId: string,
-	document: PlanDocument,
+	sketchId: string,
+	document: SketchDocument,
 	at: Date
 ): Promise<ConflictCopy | null> {
-	const stored = await db.sketches.get(planId);
+	const stored = await db.sketches.get(sketchId);
 	if (!stored) return null;
 	const name = conflictName(document.brief.stageName.trim() || 'Untitled stage', at);
-	const copy: PlanRecord = {
+	const copy: SketchRecord = {
 		...stored,
 		...newSyncMeta(),
 		updatedAt: timestamp(),
@@ -294,7 +294,7 @@ export async function syncOnce(
 	}
 
 	// Records this app skipped as too new come back once it's updated: a cursor stored by an
-	// app with an older plan schema starts over (pulling again is cheap; known versions are skipped).
+	// app with an older sketch schema starts over (pulling again is cheap; known versions are skipped).
 	const schema = String(SUPPORTED_SCHEMA_VERSION);
 	const sameSchema = (await getSetting(db, SYNC_CURSOR_SCHEMA)) === schema;
 	let cursor = sameSchema ? Number((await getSetting(db, SYNC_CURSOR)) ?? 0) || 0 : 0;

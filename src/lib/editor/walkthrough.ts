@@ -1,6 +1,6 @@
-import type { Meaning, PlanDocument, Step } from '../model/plan';
+import type { Meaning, SketchDocument, Step } from '../model/sketch';
 
-function mapStep(doc: PlanDocument, stepId: string, f: (s: Step) => Step): PlanDocument {
+function mapStep(doc: SketchDocument, stepId: string, f: (s: Step) => Step): SketchDocument {
 	return {
 		...doc,
 		brief: { ...doc.brief, steps: doc.brief.steps.map((s) => (s.id === stepId ? f(s) : s)) }
@@ -12,11 +12,11 @@ function mapStep(doc: PlanDocument, stepId: string, f: (s: Step) => Step): PlanD
  * per object per step, spec §7.10); `null` clears their marks.
  */
 export function markObjects(
-	doc: PlanDocument,
+	doc: SketchDocument,
 	stepId: string,
 	objectIds: string[],
 	meaning: Meaning | null
-): PlanDocument {
+): SketchDocument {
 	const ids = new Set(objectIds);
 	return mapStep(doc, stepId, (s) => ({
 		...s,
@@ -29,11 +29,11 @@ export function markObjects(
 
 /** Shows (or stops showing) arrows in one walkthrough step. */
 export function setStepArrows(
-	doc: PlanDocument,
+	doc: SketchDocument,
 	stepId: string,
 	arrowIds: string[],
 	include: boolean
-): PlanDocument {
+): SketchDocument {
 	const ids = new Set(arrowIds);
 	return mapStep(doc, stepId, (s) => ({
 		...s,
@@ -42,7 +42,7 @@ export function setStepArrows(
 }
 
 /** Drops marks and arrows whose object or arrow is no longer in the document. */
-export function pruneMarks(doc: PlanDocument): PlanDocument {
+export function pruneMarks(doc: SketchDocument): SketchDocument {
 	const objects = new Set(doc.objects.map((o) => o.id));
 	const arrows = new Set(doc.annotations.filter((a) => a.type === 'arrow').map((a) => a.id));
 	const stale = doc.brief.steps.some(
